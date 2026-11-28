@@ -186,7 +186,7 @@ export default function Shop() {
     </header>
     <main id="home">
       <section className="shop-hero">
-        <>{heroArtwork&&<ProtectedImage className="shop-hero-image" src={heroArtwork.imageUrl} alt={heroArtwork.titles[language]} view="hero" loading="eager" fetchPriority="high" />}</>
+        <>{homepage.backgroundBannerUrl?<img className="shop-hero-image" src={homepage.backgroundBannerUrl} alt="" loading="eager" fetchPriority="high"/>:heroArtwork&&<ProtectedImage className="shop-hero-image" src={heroArtwork.imageUrl} alt={heroArtwork.titles[language]} view="hero" loading="eager" fetchPriority="high" />}</>
         <div className="shop-hero-content shop-container">
           <span className="shop-eyebrow">{homepage.eyebrow[language]||homepage.eyebrow.vi}</span>
           <h1>NHIẾP ẢNH<br /><em>NGHỆ THUẬT HUẾ</em></h1>

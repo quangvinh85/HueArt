@@ -1,5 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {bannerCrop} from '../src/shop/bannerCrop.ts';
+test('banner cropping fills 16:9 without stretching and clamps zoom and focal points',()=>{
+ for(const [width,height] of [[1920,1080],[1600,2400],[4000,900]])for(const zoom of [1,2,3])for(const x of [0,.5,1])for(const y of [0,.5,1]){
+  const crop=bannerCrop(width,height,zoom,x,y);
+  assert.ok(Math.abs(crop.width/crop.height-16/9)<.0001);
+  assert.ok(crop.x>=0&&crop.y>=0&&crop.x+crop.width<=width+.001&&crop.y+crop.height<=height+.001);
+ }
+ assert.deepEqual(bannerCrop(1920,1080,1,.5,.5),{x:0,y:0,width:1920,height:1080});
+ assert.deepEqual(bannerCrop(1920,1080,10,-1,2),bannerCrop(1920,1080,3,0,1));
+});
 import { SALE_OPTIONS, addItem, cartTotal, itemTotal, orderText, restoreCart } from '../src/shop/catalog.ts';
 
 const artworks = [{ id: 'hue', titles: { vi: 'Ảnh Huế' } }, { id: 'river', titles: { vi: 'Sông Hương' } }];

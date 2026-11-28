@@ -134,8 +134,8 @@ test('Node API preserves raw multipart file bytes and boundary when helpers are 
  }finally{globalThis.fetch=originalFetch;for(const[key,value]of Object.entries(saved)){if(value===undefined)delete process.env[key];else process.env[key]=value;}}
 });
 
-test('production proxy allows persisted counters and secured Zalo notification routes',async()=>{
- for(const path of ['/api/site-stats','/api/admin/zalo-notifications','/api/admin/zalo-notifications/test','/api/admin/zalo-notifications/recipient','/api/admin/zalo-notifications/00000000-0000-4000-8000-000000000000/retry']){
+test('production proxy allows banner library, counters and secured Zalo notification routes',async()=>{
+ for(const path of ['/api/admin/homepage-banners','/api/homepage-banners/00000000-0000-4000-8000-000000000000','/api/site-stats','/api/admin/zalo-notifications','/api/admin/zalo-notifications/test','/api/admin/zalo-notifications/recipient','/api/admin/zalo-notifications/00000000-0000-4000-8000-000000000000/retry']){
   const method=path.endsWith('test')||path.endsWith('recipient')||path.endsWith('retry')?'POST':'GET';
   let called=false;const response=await proxyApi(new Request('https://shop.example'+path,{method,headers:{Origin:'https://shop.example'}}),config,async(url)=>{called=true;assert.equal(new URL(url).pathname,path);return Response.json({ok:true});});
   assert.equal(response.status,200);assert.equal(called,true);
