@@ -4,11 +4,12 @@ import type {HomepageBanner} from './homepageTypes';
 import {bannerCrop} from './bannerCrop';
 import './bannerLibrary.css';
 
-export default function BannerLibrary({selected,onSelect,disabled}:{selected:string;onSelect:(banner:HomepageBanner)=>void;disabled:boolean}){
+export default function BannerLibrary({selected,onSelect,disabled,onBusyChange}:{selected:string;onSelect:(banner:HomepageBanner)=>void;disabled:boolean;onBusyChange:(busy:boolean)=>void}){
  const [banners,setBanners]=useState<HomepageBanner[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false),[decoding,setDecoding]=useState(false);
  const [bitmap,setBitmap]=useState<ImageBitmap|null>(null),[name,setName]=useState(''),[zoom,setZoom]=useState(1),[x,setX]=useState(.5),[y,setY]=useState(.5),[preview,setPreview]=useState(''),[mobile,setMobile]=useState(false);
  const canvas=useRef<HTMLCanvasElement>(null),sequence=useRef(0),bitmapRef=useRef<ImageBitmap|null>(null);
  const locked=disabled||busy||decoding;
+ useEffect(()=>{onBusyChange(busy||decoding);},[busy,decoding,onBusyChange]);
  async function load(){setLoading(true);setError('');try{setBanners((await requestApi<{banners:HomepageBanner[]}>('/api/admin/homepage-banners')).banners);}catch(e){setError(e instanceof Error?e.message:'Không tải được thư viện ảnh nền.');}finally{setLoading(false);}}
  useEffect(()=>{void load();return()=>{sequence.current++;bitmapRef.current?.close();};},[]);
  useEffect(()=>{
@@ -37,7 +38,7 @@ export default function BannerLibrary({selected,onSelect,disabled}:{selected:str
    const form=new FormData();form.append('image',blob,'banner.jpg');form.append('name',name.trim());
    const response=await fetch('/api/admin/homepage-banners',{method:'POST',credentials:'same-origin',body:form});
    const data=await response.json();if(!response.ok)throw new Error(data.error||'Không tải được ảnh nền.');
-   await load();onSelect(data);setBitmap(null);bitmapRef.current?.close();bitmapRef.current=null;setPreview('');
+   await load();setBitmap(null);bitmapRef.current?.close();bitmapRef.current=null;setPreview('');
   }catch(e){setError(e instanceof Error?e.message:'Không lưu được ảnh nền.');}finally{setBusy(false);}
  }
  return <div className="banner-library"><h2>Thư viện ảnh nền cửa hàng</h2>
@@ -55,11 +56,10 @@ export default function BannerLibrary({selected,onSelect,disabled}:{selected:str
    <label>Phóng to · {zoom.toFixed(2)}×<input type="range" min="1" max="3" step=".01" value={zoom} disabled={locked} onChange={e=>setZoom(Number(e.target.value))}/></label>
    <label>Căn ngang · trái / phải<input type="range" min="0" max="1" step=".01" value={x} disabled={locked} onChange={e=>setX(Number(e.target.value))}/></label>
    <label>Căn dọc · trên / dưới<input type="range" min="0" max="1" step=".01" value={y} disabled={locked} onChange={e=>setY(Number(e.target.value))}/></label>
-   <div className="banner-view-options"><button type="button" className="shop-primary" disabled={locked||!name.trim()} onClick={()=>void upload()}>{busy?'Đang lưu ảnh…':'Lưu banner và chọn ảnh này'}</button><button type="button" className="shop-secondary" disabled={locked} onClick={()=>{setBitmap(null);bitmapRef.current?.close();bitmapRef.current=null;setPreview('');}}>Hủy cắt ảnh</button></div>
+   <div className="banner-view-options"><button type="button" className="shop-primary" disabled={locked||!name.trim()} onClick={()=>void upload()}>{busy?'Đang lưu ảnh…':'Thêm vào thư viện banner'}</button><button type="button" className="shop-secondary" disabled={locked} onClick={()=>{setBitmap(null);bitmapRef.current?.close();bitmapRef.current=null;setPreview('');}}>Hủy cắt ảnh</button></div>
   </div>}
   <h3>Banner đã lưu ({banners.length}/5)</h3>
   {loading?<p>Đang tải thư viện…</p>:<><div className="banner-grid">{banners.map(banner=><button type="button" key={banner.id} className={'banner-choice'+(selected===banner.id?' is-selected':'')} aria-pressed={selected===banner.id} disabled={locked} onClick={()=>onSelect(banner)}><img src={banner.thumbnailUrl} alt={banner.name} loading="lazy"/><span>{banner.name}</span>{selected===banner.id&&<strong>Đang chọn</strong>}</button>)}</div>{!banners.length&&<p>Chưa có banner. Upload ảnh đầu tiên ở trên.</p>}</>}
-  <button type="button" className="shop-secondary" disabled={locked||loading} onClick={()=>void load()}>Tải lại thư viện banner</button>
-  <p className="admin-note">Upload chỉ lưu vào thư viện. Bấm “Lưu giao diện cửa hàng” ở cuối trang để áp dụng ảnh đang chọn lên website.</p>
+  <p className="admin-note">Ảnh upload sẽ tự xuất hiện trong danh sách. Chọn một banner, rồi bấm “Lưu giao diện cửa hàng” ở cuối trang để áp dụng. Lần sau chọn banner khác và lưu để đổi ảnh nền.</p>
  </div>;
 }
