@@ -1,4 +1,5 @@
 import {getHomepageSettings,saveHomepageSettings} from './homepageSettings';
+import {homepageBanners} from './homepageBanners';
 import {getAdminSecurity} from './twoFactor';
 import {adminSecurity} from './twoFactor';
 import {readBoundedBytes,limitRequest} from './limits';
@@ -63,6 +64,7 @@ export async function api(request: Request, env: Env, context?: {waitUntil(promi
     await env.DB.prepare('SELECT 1 AS ok').first();
     return json({ok:true,database:true,uploads:Boolean(env.BUCKET),protocol:1});
   }
+  if(url.pathname==='/api/admin/homepage-banners'||url.pathname.startsWith('/api/homepage-banners/'))return homepageBanners(request,env,actor.rateKey);
   if(url.pathname==='/api/homepage-settings'&&request.method==='GET')return json(await getHomepageSettings(env));
   if(url.pathname==='/api/admin/homepage-settings'){
     if(request.method==='GET')return json(await getHomepageSettings(env));
