@@ -149,3 +149,25 @@ Transfer and VietQR receipts immediately show the configured bank account, serve
 The backend supports a separate full administrator without replacing `ADMIN_USERNAME` (vinhhuong119) or `SUB_ADMIN_USERNAME` (Thanhfab). For this installation, configure `ADDITIONAL_ADMIN_USERNAME=quangvinh111285` and a secret `ADDITIONAL_ADMIN_PASSWORD_HASH` on the **Sites Worker backend**. The hash must use the existing `pbkdf2-sha256$100000$<48 hex salt>$<64 hex digest>` format. `node scripts/prepare-additional-admin.mjs` accepts a JSON object containing `username` and `password` on stdin and writes only the hash and username to the ignored `.env.additional-admin` file. Never commit that file or pass a password in shell arguments.
 
 Deploy the updated Sites Worker with these runtime secrets, then deploy the GitHub commit to Vercel. Setting these variables only on Vercel is insufficient: its API forwards authentication to Sites. Do not replace the existing owner/sub-admin credentials or bridge tokens. No database migration is needed. The additional account uses the admin role, including payment settings, and keeps its own 2FA/recovery settings. Enrollment or disabling 2FA revokes only sessions within that security scope. Existing owner/sub-admin security and sessions remain separate. Rotating the additional password hash invalidates that account's sessions; removing both additional variables disables it. Passwords and roles from the browser never determine privileges.
+
+### Thư viện banner cửa hàng trên Vercel
+
+Admin và sub-admin vào **Giao diện cửa hàng → Thư viện ảnh nền cửa hàng** để upload JPG/PNG/WebP tối đa 10 MB, tối thiểu 1600 × 900 px, không quá 40 MP; khuyến nghị ảnh ngang 1920 × 1080 px. Khung cắt cố định 16:9, có zoom/căn ngang/căn dọc và xem trước điện thoại. Trình duyệt xuất JPG 1600 × 900 px tối đa 2 MB. Máy chủ giải mã và ghi lại JPEG để loại bỏ metadata, tạo thêm thumbnail 320 × 180.
+
+Banner độc lập với tác phẩm gửi lên. Upload chỉ lưu vào thư viện và chọn bản nháp; bấm **Lưu giao diện cửa hàng** để áp dụng lên website. Các banner trước đó tiếp tục chọn lại được. Có thể quay về ảnh tác phẩm trong phần tùy chọn và mở Thư viện tác phẩm trực tiếp. Banner đã lưu là ảnh công khai, kể cả khi chưa được chọn làm ảnh nền; không tải ảnh riêng tư vào đây.
+
+Bản triển khai này giữ nguyên backend Sites hiện có: đăng nhập, tác phẩm, ảnh gốc, đơn hàng, thanh toán và dữ liệu cũ vẫn được proxy như trước. `server/bannerGateway.ts` chỉ xử lý các API banner và cài đặt giao diện trên Vercel; mỗi yêu cầu quản trị xác minh phiên với `/api/session` của backend cũ. Không cần tài khoản admin mới, Turso hoặc migration dữ liệu cũ. Không ghi vào backend Sites trong luồng banner.
+
+#### Cấu hình và xuất bản
+
+1. Tạo và kết nối một **private Vercel Blob store** với project Vercel. Giữ `BLOB_READ_WRITE_TOKEN` trên máy chủ; không dùng biến `VITE_`, không commit giá trị thật.
+2. Đặt `HUEART_BANNERS_ENABLED=true` cho Preview sau khi kho đã kết nối. Giữ nguyên ba biến `HUEART_BACKEND_*` và `NODEJS_HELPERS=0`. Build bằng `npm run build:vercel`; script tạo module Node riêng trước khi build frontend.
+3. Kiểm tra đăng nhập admin/sub-admin, upload/crop, lưu, chọn lại và storefront trên Preview. Sau đó bật cờ cho Production và triển khai cùng commit đã kiểm tra.
+
+Namespace được chọn từ `VERCEL_ENV`: `hueart-banners/production/` hoặc `hueart-banners/preview/`; Preview không sửa thư viện Production. Mỗi namespace có manifest riêng lưu danh sách ảnh và cài đặt giao diện. Lần đầu đọc cài đặt lấy giá trị hiện tại từ Sites; lần đầu lưu tạo bản độc lập trong Blob. Sau đó sửa Giao diện cửa hàng qua tên miền Vercel chính; trang admin trực tiếp của Sites vẫn chỉ thấy giá trị cũ.
+
+Kho giữ tối đa 5 banner (ưu tiên ảnh mới nhất, luôn giữ ảnh đang dùng); ảnh cũ bị loại và xóa khỏi Blob sau khi manifest lưu thành công. Ảnh được nén tối đa 500 KB, giới hạn 20 banner mới/giờ cho mỗi tài khoản độc lập với việc xóa ảnh cũ. JPEG lưu trữ là ảnh đã crop, không giữ file gốc trước crop. Manifest cập nhật theo ETag để tránh mất ảnh hoặc ghi đè thay đổi đồng thời; yêu cầu xung đột trả 409 để tải lại. Tất cả thao tác ghi cần phiên quản trị hợp lệ và đúng Origin. Khi backend cũ không xác thực được phiên, không cho ghi banner. URL ảnh công khai chỉ nhận ID đã có trong manifest; không trả URL Blob riêng tư hoặc token.
+
+Hạn mức trong ứng dụng không phải giới hạn hóa đơn Vercel: dung lượng, lượt đọc/ghi, băng thông và Function có thể bị tính phí theo gói tài khoản. Cần kiểm tra gói và chi phí trước khi tạo kho. Không tạo hoặc nâng cấp dịch vụ trả phí tự động.
+
+Tắt cờ sẽ chuyển các route trở lại backend cũ, với giao diện cũ đã được giữ nguyên; banner trong Blob không bị xóa. Sao lưu gồm manifest và các file JPG trong namespace tương ứng. Khi chuyển dịch vụ sau này cần chuyển cả manifest/ảnh và thay lớp đọc/ghi Blob; backend Sites và dữ liệu tác phẩm/đơn hàng không bị ảnh hưởng.

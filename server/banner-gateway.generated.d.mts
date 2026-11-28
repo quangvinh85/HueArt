@@ -1,0 +1,1 @@
+export {bannerGateway} from './bannerGateway';

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, readdirSync } from 'node:fs';
 import worker from '../dist/server/index.js';
+import jpeg from 'jpeg-js';
 
 const previewJpeg=readFileSync(new URL('./fixtures/preview.jpg',import.meta.url));
 function addPreviews(form){for(const size of [160,480,960])form.append('preview'+size,new File([previewJpeg],'preview.jpg',{type:'image/jpeg'}));}
@@ -723,6 +724,40 @@ test('invalid uploads, pixel bombs, request spam and exhausted storage fail befo
 });
 
 function sessionCookie(result){return result.headers.getSetCookie().find(value=>value.includes('Max-Age=28800')).split(';')[0];}
+test('admin and sub-admin upload reusable banners separately from artworks and publish with version checks',async()=>{
+ const f=await subAdminFixture();
+ const changed=await f.request('/api/admin-auth/change-password',{method:'POST',headers:f.headers,body:{password:TEST_PASSWORD,newPassword:'new-banner-test-password'}});
+ const staff={...ownerIdentity,Cookie:sessionCookie(changed)};
+ const rgba=new Uint8Array(1600*900*4).fill(128),image=jpeg.encode({width:1600,height:900,data:rgba},70).data;
+ const upload=async(headers,bytes=image)=>{const form=new FormData();form.append('name','Banner mùa thu');form.append('image',new File([bytes],'banner.jpg',{type:'image/jpeg'}));return worker.fetch(new Request(origin+'/api/admin/homepage-banners',{method:'POST',headers:{Origin:origin,...headers},body:form}),f.env);};
+ assert.equal((await upload({})).status,401);
+ assert.equal((await upload(staff,previewJpeg)).status,400,'dimensions enforced on server');
+ assert.equal((await upload({...staff,Origin:'https://invalid.example'})).status,403);
+ const response=await upload(staff);assert.equal(response.status,201);const banner=await response.json();
+ assert.equal((await f.request('/api/admin/homepage-banners',{headers:owner})).data.banners.length,1);
+ assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS count FROM artwork_submissions').get().count,0);
+ assert.equal((await f.request(banner.imageUrl)).status,200,'public banner can be displayed without admin login');
+ assert.equal((await f.request(banner.thumbnailUrl)).status,200);
+ assert.equal((await f.request('/api/homepage-settings')).data.backgroundBannerId,undefined,'upload alone does not publish');
+ const settings=(await f.request('/api/homepage-settings')).data;
+ const saved=await f.request('/api/admin/homepage-settings',{method:'PATCH',headers:staff,body:{...settings,backgroundBannerId:banner.id,backgroundBannerUrl:'https://attacker.example/x'}});
+ assert.equal(saved.status,200);assert.equal(saved.data.backgroundBannerUrl,banner.imageUrl,'server constructs URL');
+ assert.equal((await f.request('/api/homepage-settings')).data.backgroundBannerUrl,banner.imageUrl);
+ assert.equal((await f.request('/api/admin/homepage-settings',{method:'PATCH',headers:owner,body:{...settings,backgroundBannerId:banner.id}})).status,409);
+ assert.equal((await f.request('/api/admin/homepage-settings',{method:'PATCH',headers:owner,body:{...saved.data,backgroundBannerId:crypto.randomUUID()}})).status,400);
+ assert.equal((await f.request('/api/admin/homepage-settings',{method:'PATCH',headers:owner,body:{...saved.data,backgroundBannerId:''}})).status,200);
+ assert.equal((await f.request('/api/admin/homepage-banners',{headers:staff})).data.banners[0].id,banner.id,'previous banners remain reusable');
+ assert.equal((await f.request('/api/homepage-banners/'+crypto.randomUUID())).status,404);
+});
+test('banner validation rejects corrupt JPEGs and releases quota when the library is full',async()=>{
+ const f=fixture(),rgba=new Uint8Array(1600*900*4),bytes=jpeg.encode({width:1600,height:900,data:rgba},70).data;
+ const upload=async(image)=>{const form=new FormData();form.append('name','Test banner');form.append('image',new File([image],'banner.jpg',{type:'image/jpeg'}));return worker.fetch(new Request(origin+'/api/admin/homepage-banners',{method:'POST',headers:{Origin:origin,...owner},body:form}),f.env);};
+ assert.equal((await upload(bytes.subarray(0,100))).status,400);
+ assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS n FROM media_upload_reservations').get().n,0);
+ for(let i=0;i<50;i++)f.sqlite.prepare('INSERT INTO shop_settings (key,value_json,version,updated_at) VALUES (?,?,1,?)').run('homepage_banner:'+i,JSON.stringify({ready:true}),'2026-11-28');
+ assert.equal((await upload(bytes)).status,400);
+ assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS n FROM media_upload_reservations').get().n,0,'failed upload frees quota');
+});
 test('additional admin has full access alongside owner and sub-admin, with server-selected roles',async()=>{
  const f=await subAdminFixture();
  f.env.ADDITIONAL_ADMIN_USERNAME='quangvinh111285';f.env.ADDITIONAL_ADMIN_PASSWORD_HASH=TEST_HASH;

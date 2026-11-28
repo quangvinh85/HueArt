@@ -1,4 +1,5 @@
 node_modules/
+server/banner-gateway.generated.mjs
 build/
 dist/
 coverage/
