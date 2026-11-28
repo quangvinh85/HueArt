@@ -25,7 +25,10 @@ export default async function handler(req:IncomingMessage & {body?:unknown},res:
       publicUrl.pathname='/api/'+publicUrl.searchParams.get('__hueart_route');
       publicUrl.searchParams.delete('__hueart_route');
     }
-    const result=await proxyApi(new Request(publicUrl,{method:req.method,headers,body:body?new Uint8Array(body).buffer:undefined}),{
+    const incoming=new Request(publicUrl,{method:req.method,headers,body:body?new Uint8Array(body).buffer:undefined});
+    const result=process.env.HUEART_BACKEND_MODE==='standalone'
+      ?await (await import('../server/native-backend.generated.mjs')).nativeApi(incoming,process.env)
+      :await proxyApi(incoming,{
       backendUrl:process.env.HUEART_BACKEND_URL,
       serviceToken:process.env.HUEART_BACKEND_SERVICE_TOKEN,
       bridgeToken:process.env.HUEART_BACKEND_BRIDGE_TOKEN,
