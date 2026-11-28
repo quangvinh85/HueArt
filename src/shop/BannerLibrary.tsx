@@ -37,14 +37,14 @@ export default function BannerLibrary({selected,onSelect,disabled}:{selected:str
    const form=new FormData();form.append('image',blob,'banner.jpg');form.append('name',name.trim());
    const response=await fetch('/api/admin/homepage-banners',{method:'POST',credentials:'same-origin',body:form});
    const data=await response.json();if(!response.ok)throw new Error(data.error||'Không tải được ảnh nền.');
-   setBanners(items=>[data,...items.filter(item=>item.id!==data.id)]);onSelect(data);setBitmap(null);bitmapRef.current?.close();bitmapRef.current=null;setPreview('');
+   await load();onSelect(data);setBitmap(null);bitmapRef.current?.close();bitmapRef.current=null;setPreview('');
   }catch(e){setError(e instanceof Error?e.message:'Không lưu được ảnh nền.');}finally{setBusy(false);}
  }
  return <div className="banner-library"><h2>Thư viện ảnh nền cửa hàng</h2>
-  <p className="admin-note">Ảnh nền riêng, không đưa vào danh mục tác phẩm bán. Chọn JPG / PNG / WebP tối đa 10 MB, ít nhất 1600 × 900 px; khuyến nghị 1920 × 1080 px. Ảnh được cắt 16:9 thành 1600 × 900 px, tối đa 2 MB khi lưu. Lưu tối đa 50 banner để chọn lại.</p>
+  <p className="admin-note">Ảnh nền riêng, không đưa vào danh mục tác phẩm bán. Chọn JPG / PNG / WebP tối đa 10 MB, ít nhất 1600 × 900 px; khuyến nghị 1920 × 1080 px. Ảnh được cắt 16:9 thành 1600 × 900 px, tối đa 2 MB khi lưu. Giữ tối đa 5 banner, ưu tiên ảnh mới nhất và giữ ảnh đang dùng. Ảnh cũ hơn tự xóa khi tải ảnh mới. Máy chủ nén ảnh còn tối đa 500 KB.</p>
   <p className="admin-note">Banner đã lưu là ảnh công khai, kể cả khi chưa chọn làm ảnh nền. Chỉ tải ảnh bạn muốn công bố.</p>
   {error&&<p role="alert" className="shop-order-error">{error}</p>}
-  <label>Upload ảnh nền mới<input type="file" accept="image/jpeg,image/png,image/webp" disabled={locked||banners.length>=50} onChange={e=>{void choose(e.target.files?.[0]);e.target.value='';}}/></label>
+  <label>Upload ảnh nền mới<input type="file" accept="image/jpeg,image/png,image/webp" disabled={locked} onChange={e=>{void choose(e.target.files?.[0]);e.target.value='';}}/></label>
   {decoding&&<p role="status">Đang đọc ảnh…</p>}
   {bitmap&&<div className="banner-crop"><h3>Cắt và căn chỉnh ảnh</h3>
    <label>Tên banner<input maxLength={100} value={name} disabled={locked} onChange={e=>setName(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault();}}/></label>
@@ -57,7 +57,7 @@ export default function BannerLibrary({selected,onSelect,disabled}:{selected:str
    <label>Căn dọc · trên / dưới<input type="range" min="0" max="1" step=".01" value={y} disabled={locked} onChange={e=>setY(Number(e.target.value))}/></label>
    <div className="banner-view-options"><button type="button" className="shop-primary" disabled={locked||!name.trim()} onClick={()=>void upload()}>{busy?'Đang lưu ảnh…':'Lưu banner và chọn ảnh này'}</button><button type="button" className="shop-secondary" disabled={locked} onClick={()=>{setBitmap(null);bitmapRef.current?.close();bitmapRef.current=null;setPreview('');}}>Hủy cắt ảnh</button></div>
   </div>}
-  <h3>Banner đã lưu ({banners.length}/50)</h3>
+  <h3>Banner đã lưu ({banners.length}/5)</h3>
   {loading?<p>Đang tải thư viện…</p>:<><div className="banner-grid">{banners.map(banner=><button type="button" key={banner.id} className={'banner-choice'+(selected===banner.id?' is-selected':'')} aria-pressed={selected===banner.id} disabled={locked} onClick={()=>onSelect(banner)}><img src={banner.thumbnailUrl} alt={banner.name} loading="lazy"/><span>{banner.name}</span>{selected===banner.id&&<strong>Đang chọn</strong>}</button>)}</div>{!banners.length&&<p>Chưa có banner. Upload ảnh đầu tiên ở trên.</p>}</>}
   <button type="button" className="shop-secondary" disabled={locked||loading} onClick={()=>void load()}>Tải lại thư viện banner</button>
   <p className="admin-note">Upload chỉ lưu vào thư viện. Bấm “Lưu giao diện cửa hàng” ở cuối trang để áp dụng ảnh đang chọn lên website.</p>

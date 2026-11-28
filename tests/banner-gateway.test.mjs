@@ -97,3 +97,15 @@ test('lost manifest response preserves a successfully saved banner',async()=>{
 test('preview and production prefixes cannot be redirected by user-supplied data',async()=>{
  const response=await bannerGateway(new Request(origin+'/api/homepage-settings'),{...config,prefix:'../../production/'});assert.equal(response.status,503);
 });
+
+test('retention keeps five banners, preserves the live background and removes retired image files',async()=>{
+ const f=fixture(),first=await(await f.upload('admin','First live')).json();
+ assert.equal((await f.request('/api/admin/homepage-settings',{method:'PATCH',role:'admin',body:{...oldSettings,backgroundBannerId:first.id}})).status,200);
+ const ids=[];for(let i=0;i<6;i++){const response=await f.upload('admin','New '+i);assert.equal(response.status,201);ids.push((await response.json()).id);}
+ const gallery=(await(await f.request('/api/admin/homepage-banners',{role:'admin'})).json()).banners;
+ assert.equal(gallery.length,5);assert.ok(gallery.some(item=>item.id===first.id));
+ assert.equal((await f.request(first.imageUrl)).status,200);assert.equal((await f.request('/api/homepage-banners/'+ids[0])).status,404);
+ assert.equal([...f.files.keys()].filter(key=>key.endsWith('.jpg')).length,10);
+ assert.ok([...f.files.entries()].filter(([key])=>key.endsWith('.jpg')).every(([,file])=>file.bytes.length<=500*1024));
+ assert.equal(JSON.parse(Buffer.from(f.files.get(manifest).bytes)).uploads.length,7,'rate records survive retention');
+});

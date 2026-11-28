@@ -11,7 +11,10 @@ export async function prepareBanner(request:Request){
   try{decoded=jpeg.decode(bytes,{useTArray:true,formatAsRGBA:true,tolerantDecoding:false,maxResolutionInMP:1.5,maxMemoryUsageInMB:48});}catch{throw new ApiError(400,'Không giải mã được ảnh nền.');}
   if(decoded.width!==1600||decoded.height!==900)throw new ApiError(400,'Kích thước ảnh nền không hợp lệ.');
   // Re-encode to remove metadata and reject malformed image payloads.
-  const full=new Uint8Array(jpeg.encode(decoded,82).data),small=new Uint8Array(320*180*4);
+  let full=new Uint8Array(jpeg.encode(decoded,82).data);
+  for(const quality of [74,66,58,50,42,34]){if(full.length<=500*1024)break;full=new Uint8Array(jpeg.encode(decoded,quality).data);}
+  if(full.length>500*1024)throw new ApiError(400,'Ảnh quá nhiều chi tiết để nén dưới 500 KB. Vui lòng chọn ảnh khác.');
+  const small=new Uint8Array(320*180*4);
   for(let y=0;y<180;y++)for(let x=0;x<320;x++){const p=((y*5)*1600+x*5)*4;small.set(decoded.data.subarray(p,p+4),(y*320+x)*4);}
   const thumb=new Uint8Array(jpeg.encode({width:320,height:180,data:small},70).data);
   return {name:name.trim(),full,thumb};

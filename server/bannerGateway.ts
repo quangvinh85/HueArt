@@ -8,7 +8,7 @@ import {ApiError} from './orders';
 import type {HomepageSettings,HomepageBanner,HomepageText} from '../src/shop/homepageTypes';
 
 type Entry=HomepageBanner&{fingerprint:string;bytes:number;creator:string};
-type State={revision:number;banners:Entry[];settings?:HomepageSettings};
+type State={revision:number;banners:Entry[];settings?:HomepageSettings;uploads?:{creator:string;at:number}[]};
 type Config=VercelBackendConfig&{blobToken?:string;prefix:string};
 type Operations=Pick<typeof import('@vercel/blob'),'get'|'put'|'del'>;
 const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -72,23 +72,27 @@ export async function bannerGateway(request:Request,config:Config,send:typeof fe
    const image=await prepareBanner(request);
    const fingerprint=createHash('sha256').update(image.name).update(image.full).digest('hex');
    const existing=state.banners.find(entry=>entry.fingerprint===fingerprint);if(existing)return json(publicBanner(existing));
-   if(state.banners.length>=50)throw new ApiError(400,'Thư viện đã đủ 50 banner.');
-   if(state.banners.filter(entry=>entry.creator===actor&&Date.parse(entry.createdAt)>Date.now()-3600000).length>=20)throw new ApiError(429,'Tối đa 20 ảnh nền mới mỗi giờ.');
+   const uploads=(state.uploads||state.banners.map(entry=>({creator:entry.creator,at:Date.parse(entry.createdAt)}))).filter(entry=>entry.at>Date.now()-3600000);
+   if(uploads.filter(entry=>entry.creator===actor).length>=20)throw new ApiError(429,'Tối đa 20 ảnh nền mới mỗi giờ.');
    const bytes=image.full.length+image.thumb.length;
    if(state.banners.reduce((sum,item)=>sum+item.bytes,0)+bytes>128*1048576)throw new ApiError(400,'Thư viện banner đã đạt hạn mức dung lượng.');
    const id=crypto.randomUUID(),imageKey=config.prefix+id+'.jpg',thumbKey=config.prefix+id+'-thumb.jpg';
    const banner:Entry={id,name:image.name,imageUrl:'/api/homepage-banners/'+id,thumbnailUrl:'/api/homepage-banners/'+id+'?size=thumb',width:1600,height:900,createdAt:new Date().toISOString(),fingerprint,bytes,creator:actor};
+   const retained=[banner,...state.banners].slice(0,5),active=state.banners.find(item=>item.id===state.settings?.backgroundBannerId);
+   if(active&&!retained.some(item=>item.id===active.id))retained[4]=active;
+   const removed=state.banners.filter(item=>!retained.some(keep=>keep.id===item.id));
+   const cleanup=async()=>{if(removed.length)try{await operations.del(removed.flatMap(item=>[config.prefix+item.id+'.jpg',config.prefix+item.id+'-thumb.jpg']),{token});}catch{console.error('Retired banner cleanup failed');}};
    try{
     await operations.put(imageKey,Buffer.from(image.full),{token,access:'private',contentType:'image/jpeg',addRandomSuffix:false});
     await operations.put(thumbKey,Buffer.from(image.thumb),{token,access:'private',contentType:'image/jpeg',addRandomSuffix:false});
-    await writeState({...state,banners:[banner,...state.banners]},etag);
+    await writeState({...state,banners:retained,uploads:[...uploads,{creator:actor,at:Date.now()}]},etag);
    }catch(error){
     // A lost write response must never delete a successfully published file.
-    const after=await readState();if(after.state.banners.some(item=>item.id===id))return json(publicBanner(banner),201);
+    const after=await readState();if(after.state.banners.some(item=>item.id===id)){await cleanup();return json(publicBanner(banner),201);}
     try{await operations.del([imageKey,thumbKey],{token});}catch{console.error('Unused banner cleanup failed');}
     throw error;
    }
-   return json(publicBanner(banner),201);
+   await cleanup();return json(publicBanner(banner),201);
   }
   if(['/api/homepage-settings','/api/admin/homepage-settings'].includes(path)){
    if(request.method==='GET')return json(await currentSettings());
