@@ -13,12 +13,15 @@
     "build:hosted": "node scripts/build-hosted.mjs",
     "build:vercel": "node scripts/build-vercel.mjs",
     "check": "tsc --noEmit",
-    "test": "npm run build:hosted && node tests/orders-server.test.mjs && node tests/shop.test.mjs && node tests/order-actions.test.mjs && node scripts/test-language.mjs && node scripts/test-vercel.mjs",
-    "predev": "node scripts/optimize-images.mjs"
+    "test": "npm run build:hosted && node tests/orders-server.test.mjs && node tests/shop.test.mjs && node tests/order-actions.test.mjs && node scripts/test-language.mjs && node scripts/test-vercel.mjs && node scripts/test-native.mjs",
+    "predev": "node scripts/optimize-images.mjs",
+    "db:migrate:turso": "node scripts/migrate-turso.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
+    "@libsql/client": "^0.18.0",
     "@tailwindcss/vite": "^4.3.3",
+    "@vercel/blob": "^2.9.0",
     "@vitejs/plugin-react": "^6.1.1",
     "buffer": "^6.0.3",
     "canvas-confetti": "^1.9.4",
