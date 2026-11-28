@@ -154,7 +154,7 @@ Deploy the updated Sites Worker with these runtime secrets, then deploy the GitH
 
 Admin và sub-admin vào **Giao diện cửa hàng → Thư viện ảnh nền cửa hàng** để upload JPG/PNG/WebP tối đa 10 MB, tối thiểu 1600 × 900 px, không quá 40 MP; khuyến nghị ảnh ngang 1920 × 1080 px. Khung cắt cố định 16:9, có zoom/căn ngang/căn dọc và xem trước điện thoại. Trình duyệt xuất JPG 1600 × 900 px tối đa 2 MB. Máy chủ giải mã và ghi lại JPEG để loại bỏ metadata, tạo thêm thumbnail 320 × 180.
 
-Banner độc lập với tác phẩm gửi lên. Upload chỉ lưu vào thư viện và chọn bản nháp; bấm **Lưu giao diện cửa hàng** để áp dụng lên website. Các banner trước đó tiếp tục chọn lại được. Có thể quay về ảnh tác phẩm trong phần tùy chọn và mở Thư viện tác phẩm trực tiếp. Banner đã lưu là ảnh công khai, kể cả khi chưa được chọn làm ảnh nền; không tải ảnh riêng tư vào đây.
+Banner độc lập với tác phẩm gửi lên. Upload chỉ thêm ảnh vào thư viện và tự cập nhật danh sách. Admin chọn một banner trong danh sách rồi bấm **Lưu giao diện cửa hàng** để áp dụng lên website; chọn banner khác và lưu để đổi ảnh nền. Các banner trước đó tiếp tục chọn lại được. Có thể quay về ảnh tác phẩm trong phần tùy chọn và mở Thư viện tác phẩm trực tiếp. Banner đã lưu là ảnh công khai, kể cả khi chưa được chọn làm ảnh nền; không tải ảnh riêng tư vào đây.
 
 Bản triển khai này giữ nguyên backend Sites hiện có: đăng nhập, tác phẩm, ảnh gốc, đơn hàng, thanh toán và dữ liệu cũ vẫn được proxy như trước. `server/bannerGateway.ts` chỉ xử lý các API banner và cài đặt giao diện trên Vercel; mỗi yêu cầu quản trị xác minh phiên với `/api/session` của backend cũ. Không cần tài khoản admin mới, Turso hoặc migration dữ liệu cũ. Không ghi vào backend Sites trong luồng banner.
 
