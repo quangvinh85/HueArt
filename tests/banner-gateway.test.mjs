@@ -113,8 +113,9 @@ test('retention keeps five banners, preserves the live background and removes re
 
 test('saving a selected banner after multiple uploads uses a strong uncompressed manifest ETag',async()=>{
  const f=fixture();assert.equal((await f.upload('admin','First banner')).status,201);
+ const initialSave=await f.request('/api/admin/homepage-settings',{method:'PATCH',role:'admin',body:oldSettings});assert.equal(initialSave.status,200);const current=await initialSave.json();
  const second=await f.upload('admin','Second banner');assert.equal(second.status,201);const banner=await second.json();
  assert.ok(f.files.get(manifest).bytes.length>1024,'manifest is large enough for compression');
- const saved=await f.request('/api/admin/homepage-settings',{method:'PATCH',role:'admin',body:{...oldSettings,backgroundBannerId:banner.id}});
+ const saved=await f.request('/api/admin/homepage-settings',{method:'PATCH',role:'admin',body:{...current,backgroundBannerId:banner.id}});
  assert.equal(saved.status,200);assert.equal((await(await f.request('/api/homepage-settings')).json()).backgroundBannerUrl,banner.imageUrl);
 });
