@@ -2,8 +2,9 @@ import {ApiError} from './orders';
 import {hashToken,verifyPassword,cookieToken} from './adminAuth';
 import {limitRequest} from './limits';
 type Security={enabled:boolean;epoch:number;version:number;secret?:any;pending?:any;pendingUntil?:number;lastCounter?:number;recovery?:string[]};
-export async function getAdminSecurity(env:any):Promise<Security>{const row=await env.DB.prepare("SELECT value_json,version FROM shop_settings WHERE key='admin_security'").first();return row?{...JSON.parse(row.value_json),version:row.version}:{enabled:false,epoch:0,version:0};}
-async function save(env:any,state:Security){const {version,...value}=state;const result=await env.DB.prepare("INSERT INTO shop_settings (key,value_json,version,updated_at) VALUES ('admin_security',?,1,?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json,version=shop_settings.version+1,updated_at=excluded.updated_at WHERE shop_settings.version=?").bind(JSON.stringify(value),new Date().toISOString(),version).run();if(!result.meta.changes)throw new ApiError(409,'Cấu hình bảo mật đã thay đổi. Vui lòng thử lại.');}
+const securityKey=(env:any)=>env.securityAccountId?'admin_security:'+env.securityAccountId:'admin_security';
+export async function getAdminSecurity(env:any):Promise<Security>{const row=await env.DB.prepare('SELECT value_json,version FROM shop_settings WHERE key=?').bind(securityKey(env)).first();return row?{...JSON.parse(row.value_json),version:row.version}:{enabled:false,epoch:0,version:0};}
+async function save(env:any,state:Security){const {version,...value}=state;const result=await env.DB.prepare("INSERT INTO shop_settings (key,value_json,version,updated_at) VALUES (?,?,1,?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json,version=shop_settings.version+1,updated_at=excluded.updated_at WHERE shop_settings.version=?").bind(securityKey(env),JSON.stringify(value),new Date().toISOString(),version).run();if(!result.meta.changes)throw new ApiError(409,'Cấu hình bảo mật đã thay đổi. Vui lòng thử lại.');}
 const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 export function base32(bytes:Uint8Array){let value=0,bits=0,out='';for(const b of bytes){value=(value<<8)|b;bits+=8;while(bits>=5){bits-=5;out+=alphabet[(value>>>bits)&31];}}if(bits)out+=alphabet[(value<<(5-bits))&31];return out;}
 function decode32(value:string){let bits=0,buffer=0;const bytes=[];for(const letter of value){const index=alphabet.indexOf(letter);if(index<0)throw new Error('Invalid secret');buffer=(buffer<<5)|index;bits+=5;if(bits>=8){bits-=8;bytes.push((buffer>>>bits)&255);}}return new Uint8Array(bytes);}
@@ -20,7 +21,12 @@ export async function authenticateSecondFactor(env:any,value:unknown):Promise<nu
  else if(/^[a-f0-9]{4}(?:-[a-f0-9]{4}){3}$/.test(code)){const digest=await hashToken('hueart-recovery:'+code);if(state.recovery?.includes(digest))next={...state,recovery:state.recovery.filter(hash=>hash!==digest)};}
  if(!next)return null;try{await save(env,next);return state.epoch;}catch{return null;}
 }
-async function keepOnlyCurrentSession(request:Request,env:any,epoch:number){const hash=await hashToken(cookieToken(request));await env.DB.prepare('UPDATE admin_sessions SET security_epoch=? WHERE token_hash=?').bind(epoch,hash).run();await env.DB.prepare('DELETE FROM admin_sessions WHERE token_hash!=?').bind(hash).run();}
+async function keepOnlyCurrentSession(request:Request,env:any,epoch:number){
+ const hash=await hashToken(cookieToken(request));
+ await env.DB.prepare('UPDATE admin_sessions SET security_epoch=? WHERE token_hash=?').bind(epoch,hash).run();
+ if(env.securityAccountId)await env.DB.prepare('DELETE FROM admin_sessions WHERE token_hash!=? AND account_id=?').bind(hash,env.securityAccountId).run();
+ else await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash!=? AND (account_id IS NULL OR account_id!='additional-admin')").bind(hash).run();
+}
 export async function adminSecurity(request:Request,env:any,data:any,actor:any){
  const path=new URL(request.url).pathname,state=await getAdminSecurity(env);
  if(request.method==='GET'&&path==='/api/admin/security')return {enabled:state.enabled,recoveryRemaining:state.recovery?.length||0};

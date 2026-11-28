@@ -723,6 +723,61 @@ test('invalid uploads, pixel bombs, request spam and exhausted storage fail befo
 });
 
 function sessionCookie(result){return result.headers.getSetCookie().find(value=>value.includes('Max-Age=28800')).split(';')[0];}
+test('additional admin has full access alongside owner and sub-admin, with server-selected roles',async()=>{
+ const f=await subAdminFixture();
+ f.env.ADDITIONAL_ADMIN_USERNAME='quangvinh111285';f.env.ADDITIONAL_ADMIN_PASSWORD_HASH=TEST_HASH;
+ const login=await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'QUANGVINH111285',password:TEST_PASSWORD,role:'sub-admin'}});
+ assert.equal(login.status,200);assert.equal(login.data.role,'admin');assert.equal(login.data.mustChangePassword,false);
+ const headers={...ownerIdentity,Cookie:sessionCookie(login)};
+ const session=await f.request('/api/session',{headers});assert.equal(session.data.username,'quangvinh111285');assert.equal(session.data.role,'admin');
+ for(const path of ['/api/admin/orders','/api/admin/payment-settings','/api/admin/security'])assert.equal((await f.request(path,{headers})).status,200);
+ assert.equal((await f.request('/api/session',{headers:owner})).data.role,'admin');
+ assert.equal((await f.request('/api/session',{headers:f.headers})).data.role,'sub-admin');
+ assert.equal((await f.request('/api/admin/payment-settings',{headers:f.headers})).status,403);
+ assert.equal((await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'quangvinh111285',password:'wrong-password'}})).status,401);
+ assert.equal((await f.request('/api/admin-auth/login',{method:'POST',body:{username:'quangvinh111285',password:TEST_PASSWORD}})).status,401,'Sites identity gate remains required');
+ f.env.ADDITIONAL_ADMIN_PASSWORD_HASH=TEST_HASH.slice(0,-1)+(TEST_HASH.endsWith('0')?'1':'0');
+ assert.equal((await f.request('/api/session',{headers})).data.isAdmin,false,'rotating the additional password revokes its sessions');
+ assert.equal((await f.request('/api/session',{headers:owner})).data.isAdmin,true);
+ delete f.env.ADDITIONAL_ADMIN_USERNAME;delete f.env.ADDITIONAL_ADMIN_PASSWORD_HASH;
+ assert.equal((await f.request('/api/session',{headers})).data.isAdmin,false,'removing configuration disables the account');
+});
+
+test('additional admin 2FA and recovery are isolated from the owner and sub-admin',async()=>{
+ const f=await subAdminFixture();f.env.VERCEL_BRIDGE_TOKEN='test-encryption-only-key';
+ f.env.ADDITIONAL_ADMIN_USERNAME='quangvinh111285';f.env.ADDITIONAL_ADMIN_PASSWORD_HASH=TEST_HASH;
+ const login=()=>f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'quangvinh111285',password:TEST_PASSWORD}});
+ const first=await login(),second=await login();assert.equal(first.status,200);assert.equal(second.status,200);
+ const headers={...ownerIdentity,Cookie:sessionCookie(first)},otherHeaders={...ownerIdentity,Cookie:sessionCookie(second)};
+ const action=(name,body={},actor=headers)=>f.request('/api/admin/security'+name,{method:'POST',headers:actor,body:{password:TEST_PASSWORD,...body}});
+ const setup=await action('/setup');assert.equal(setup.status,200);
+ const enabled=await action('/enable',{code:testTotp(setup.data.secret)});assert.equal(enabled.status,200);
+ assert.equal((await f.request('/api/session?username=quangvinh111285')).data.twoFactorEnabled,true);
+ assert.equal((await f.request('/api/session?username=test-owner')).data.twoFactorEnabled,false);
+ assert.equal((await f.request('/api/session?username=Thanhfab')).data.twoFactorEnabled,false);
+ assert.equal((await f.request('/api/session',{headers})).data.isAdmin,true);
+ assert.equal((await f.request('/api/session',{headers:otherHeaders})).data.isAdmin,false);
+ assert.equal((await f.request('/api/session',{headers:owner})).data.isAdmin,true);
+ assert.equal((await f.request('/api/session',{headers:f.headers})).data.isAdmin,true);
+ assert.equal((await login()).status,401,'additional admin needs its own second factor');
+ const ownerSetup=await action('/setup',{},owner);assert.equal(ownerSetup.status,200);
+ const ownerEnabled=await action('/enable',{code:testTotp(ownerSetup.data.secret)},owner);assert.equal(ownerEnabled.status,200);
+ assert.equal((await f.request('/api/session',{headers})).data.isAdmin,true,'owner enrollment preserves additional admin sessions');
+ assert.equal((await action('/disable',{code:ownerEnabled.data.recoveryCodes[0]})).status,401,'owner recovery cannot disable additional admin 2FA');
+ assert.equal((await action('/disable',{code:enabled.data.recoveryCodes[0]})).status,200);
+ assert.equal((await f.request('/api/admin/security',{headers:owner})).data.enabled,true,'additional admin cannot disable owner 2FA');
+});
+
+test('additional admin rejects colliding usernames and malformed password hashes',async()=>{
+ for(const username of ['test-owner','THANHFAB','invalid name']){
+  const f=await subAdminFixture();f.env.ADDITIONAL_ADMIN_USERNAME=username;f.env.ADDITIONAL_ADMIN_PASSWORD_HASH=TEST_HASH;
+  assert.equal((await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'new-admin',password:TEST_PASSWORD}})).status,503);
+ }
+ const f=fixture();f.env.ADDITIONAL_ADMIN_USERNAME='quangvinh111285';f.env.ADDITIONAL_ADMIN_PASSWORD_HASH='invalid';
+ assert.equal((await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'quangvinh111285',password:TEST_PASSWORD}})).status,503);
+ assert.equal((await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'test-owner',password:TEST_PASSWORD}})).status,200,'owner login remains available to repair configuration');
+});
+
 async function subAdminFixture(){
  const f=fixture();f.env.SUB_ADMIN_USERNAME='Thanhfab';f.env.SUB_ADMIN_PASSWORD_HASH=TEST_HASH;
  const login=await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'Thanhfab',password:TEST_PASSWORD,role:'admin'}});

@@ -3,7 +3,18 @@ import { vercelBridge } from './vercelBridge';
 import { ApiError } from './orders';
 const COOKIE_NAME = '__Host-hueart_admin';
 const SESSION_SECONDS = 8 * 60 * 60;
-export interface AuthEnv { SUB_ADMIN_USERNAME?:string; SUB_ADMIN_PASSWORD_HASH?:string; ADMIN_EMAIL: string; ADMIN_USERNAME?: string; ADMIN_PASSWORD_HASH?: string; VERCEL_BRIDGE_TOKEN?: string; DB: any; }
+export interface AuthEnv { ADDITIONAL_ADMIN_USERNAME?:string; ADDITIONAL_ADMIN_PASSWORD_HASH?:string; SUB_ADMIN_USERNAME?:string; SUB_ADMIN_PASSWORD_HASH?:string; ADMIN_EMAIL: string; ADMIN_USERNAME?: string; ADMIN_PASSWORD_HASH?: string; VERCEL_BRIDGE_TOKEN?: string; DB: any; }
+export const ADDITIONAL_ADMIN_ID = 'additional-admin';
+function additionalAdmin(env:AuthEnv){
+  if(!env.ADDITIONAL_ADMIN_USERNAME&&!env.ADDITIONAL_ADMIN_PASSWORD_HASH)return null;
+  const username=env.ADDITIONAL_ADMIN_USERNAME||'',passwordHash=env.ADDITIONAL_ADMIN_PASSWORD_HASH||'';
+  if(!/^[A-Za-z0-9._-]{3,64}$/.test(username)||[env.ADMIN_USERNAME,env.SUB_ADMIN_USERNAME].some(value=>value?.toLowerCase()===username.toLowerCase())||!/^pbkdf2-sha256\$100000\$[a-f0-9]{48}\$[a-f0-9]{64}$/.test(passwordHash))throw new ApiError(503,'Cấu hình admin bổ sung chưa hợp lệ.');
+  return {id:ADDITIONAL_ADMIN_ID,username,password_hash:passwordHash,role:'admin',must_change_password:0};
+}
+// The existing owner and sub-admin keep their original security scope.
+export function adminSecurityEnv(env:AuthEnv,accountId:string|null){
+  return accountId===ADDITIONAL_ADMIN_ID ? {...env,ADMIN_USERNAME:env.ADDITIONAL_ADMIN_USERNAME,ADMIN_PASSWORD_HASH:env.ADDITIONAL_ADMIN_PASSWORD_HASH,securityAccountId:ADDITIONAL_ADMIN_ID} : env;
+}
 export const hashToken = async (value: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)))).map(byte=>byte.toString(16).padStart(2,'0')).join('');
 const hexBytes = (hex: string) => new Uint8Array(hex.match(/.{2}/g)!.map(value=>Number.parseInt(value,16)));
 const timingEqual = (left: string, right: string) => {
@@ -51,9 +62,14 @@ export async function adminIdentity(request: Request, env: AuthEnv) {
   const token=cookieToken(request);
   if(ownerAuthenticated&&token&&env.ADMIN_USERNAME&&env.ADMIN_PASSWORD_HASH&&env.DB){
     const session=await env.DB.prepare('SELECT user_id, expires_at, password_version, security_epoch, account_id FROM admin_sessions WHERE token_hash = ?').bind(await hashToken(token)).first();
-    const security=await getAdminSecurity(env);
+    const security=await getAdminSecurity(adminSecurityEnv(env,session?.account_id||null));
     if(session&&Number(session.security_epoch||0)===security.epoch&&session.user_id===userId&&session.expires_at>Math.floor(Date.now()/1000)){
-      if(session.account_id){
+      if(session.account_id===ADDITIONAL_ADMIN_ID){
+        const account=additionalAdmin(env);
+        if(account&&session.password_version===await hashToken(account.password_hash)){
+          isAdmin=true;role='admin';accountId=account.id;username=account.username;
+        }
+      }else if(session.account_id){
         const account=await env.DB.prepare('SELECT * FROM staff_accounts WHERE id = ?').bind(session.account_id).first();
         if(account&&!account.disabled&&session.password_version===await hashToken(account.password_hash)){
           isAdmin=true;role='sub-admin';accountId=account.id;mustChangePassword=Boolean(account.must_change_password);username=account.username;
@@ -67,7 +83,7 @@ async function createSession(request:Request,env:AuthEnv,actor:Awaited<ReturnTyp
   const now=Math.floor(Date.now()/1000),token=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(value=>value.toString(16).padStart(2,'0')).join('');
   await env.DB.prepare('INSERT INTO admin_sessions (token_hash, user_id, password_version, created_at, expires_at, security_epoch, account_id) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(await hashToken(token),actor.userId,await hashToken(passwordHash),now,now+SESSION_SECONDS,epoch,account?.id||null).run();
   await env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at <= ?').bind(now).run();
-  return authResponse({isAdmin:true,role:account?'sub-admin':'admin',mustChangePassword:Boolean(account?.must_change_password)},request,env,token,SESSION_SECONDS);
+  return authResponse({isAdmin:true,role:account?.id===ADDITIONAL_ADMIN_ID?'admin':account?'sub-admin':'admin',mustChangePassword:Boolean(account?.must_change_password)},request,env,token,SESSION_SECONDS);
 }
 export async function adminAuth(request: Request,env:AuthEnv,actor:Awaited<ReturnType<typeof adminIdentity>>,body:any) {
   const path=new URL(request.url).pathname;
@@ -104,13 +120,17 @@ export async function adminAuth(request: Request,env:AuthEnv,actor:Awaited<Retur
   let account:any=null,passwordHash=env.ADMIN_PASSWORD_HASH,epoch:number|null=null;
   const owner=timingEqual(username,env.ADMIN_USERNAME);
   if(!owner){
-    await bootstrapSubAdmin(env);
-    account=await env.DB.prepare('SELECT * FROM staff_accounts WHERE username = ? COLLATE NOCASE').bind(username).first();
+    const extra=additionalAdmin(env);
+    if(extra&&username.toLowerCase()===extra.username.toLowerCase())account=extra;
+    else{
+      await bootstrapSubAdmin(env);
+      account=await env.DB.prepare('SELECT * FROM staff_accounts WHERE username = ? COLLATE NOCASE').bind(username).first();
+    }
     if(account)passwordHash=account.password_hash;
   }
   const validPassword=await verifyPassword(password,passwordHash);
   if(!validPassword||(!owner&&(!account||account.disabled)))throw new ApiError(401,'Tên đăng nhập hoặc mật khẩu không đúng.');
-  epoch=owner?await authenticateSecondFactor(env,body?.otp):(await getAdminSecurity(env)).epoch;
+  epoch=owner||account?.id===ADDITIONAL_ADMIN_ID?await authenticateSecondFactor(adminSecurityEnv(env,account?.id||null),body?.otp):(await getAdminSecurity(env)).epoch;
   if(epoch===null)throw new ApiError(401,'Mã xác thực không đúng hoặc đã dùng.');
   await env.DB.prepare('DELETE FROM admin_login_attempts WHERE attempt_key = ?').bind(attemptKey).run();
   return createSession(request,env,actor,passwordHash,epoch,account);

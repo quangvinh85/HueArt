@@ -70,6 +70,15 @@ test('Vercel can log in, manage orders and log out without Sites browser identit
  const cookies=login.headers.getSetCookie();assert.ok(cookies.some(value=>value.includes('SameSite=Lax')&&value.includes('HttpOnly')&&value.includes('Secure')));
  const cookie=cookies.find(value=>value.includes('Max-Age=28800')).split(';')[0];
  assert.equal((await(await proxy('/api/session',null,cookie)).json()).isAdmin,true);
+ env.ADDITIONAL_ADMIN_USERNAME='quangvinh111285';env.ADDITIONAL_ADMIN_PASSWORD_HASH=passwordHash;
+ const additional=await proxy('/api/admin-auth/login',{username:'quangvinh111285',password});
+ assert.equal(additional.status,200);assert.equal((await additional.clone().json()).role,'admin');
+ const extraCookie=additional.headers.getSetCookie().find(value=>value.includes('Max-Age=28800')).split(';')[0];
+ assert.equal((await proxy('/api/admin/payment-settings',null,extraCookie)).status,200);
+ assert.equal((await(await proxy('/api/session',null,extraCookie)).json()).username,'quangvinh111285');
+ assert.equal((await proxy('/api/admin-auth/logout',{},extraCookie)).status,200);
+ assert.equal((await proxy('/api/admin/orders',null,extraCookie)).status,403);
+ assert.equal((await(await proxy('/api/session',null,cookie)).json()).isAdmin,true,'additional admin logout preserves owner session');
  const order=await proxy('/api/orders',{checkoutKey:crypto.randomUUID(),items:[{artworkId:'meridian-gate-twilight',optionId:'high-resolution',quantity:1}],customer:{name:'Khách Vercel',phone:'0901234567'},rightsAccepted:false});assert.equal(order.status,201);
  const orders=await(await proxy('/api/admin/orders',null,cookie)).json();assert.equal(orders.total,1);assert.equal(orders.orders[0].customer.name,'Khách Vercel');
  const settingsRequest=new Request(publicOrigin+'/api/admin/payment-settings',{method:'PATCH',headers:{Origin:publicOrigin,Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify({version:0,exchangeRate:26000,transferEnabled:true,codEnabled:true,bank:{bankName:'Test bank',bankBin:'970422',accountNumber:'0000000123456',accountName:'TEST ONLY'}})});

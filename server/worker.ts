@@ -10,13 +10,13 @@ import {notificationSettings,queueOrderNotification,deliverOrderNotification,ret
 import {getPaymentSettings,savePaymentSettings,paymentReceipt,customerPayment} from './payments';
 import { catalogueAdmin } from './catalogueAdmin';
 import { getCatalogue } from './catalogue';
-import { adminAuth, adminIdentity } from './adminAuth';
+import { adminAuth, adminIdentity, adminSecurityEnv, ADDITIONAL_ADMIN_ID } from './adminAuth';
 import { submissions } from './submissions';
 import { curate } from './curator';
 import { ApiError, ORDER_STATUSES, PAYMENT_STATUSES, serializeOrder, validateOrder, validateUpdate } from './orders';
 
 interface Statement { bind(...values: unknown[]): Statement; first<T = any>(): Promise<T | null>; all<T = any>(): Promise<{ results: T[] }>; run(): Promise<{ meta: { changes: number } }> }
-interface Env { DB: { prepare(query: string): Statement }; ASSETS: { fetch(request: Request): Promise<Response> }; ADMIN_EMAIL: string; BUCKET?: any; GEMINI_API_KEY?: string; ADMIN_USERNAME?: string; ADMIN_PASSWORD_HASH?: string; VERCEL_BRIDGE_TOKEN?: string; }
+interface Env { DB: { prepare(query: string): Statement }; ASSETS: { fetch(request: Request): Promise<Response> }; ADMIN_EMAIL: string; BUCKET?: any; GEMINI_API_KEY?: string; ADMIN_USERNAME?: string; ADMIN_PASSWORD_HASH?: string; ADDITIONAL_ADMIN_USERNAME?:string; ADDITIONAL_ADMIN_PASSWORD_HASH?:string; VERCEL_BRIDGE_TOKEN?: string; }
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 const sha256 = async (input: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input)))).map(byte => byte.toString(16).padStart(2, '0')).join('');
 async function readJson(request: Request) {
@@ -39,14 +39,20 @@ async function notifyOrder(env:Env,order:any,context?:{waitUntil(promise:Promise
 export async function api(request: Request, env: Env, context?: {waitUntil(promise:Promise<unknown>):void}): Promise<Response> {
   const url = new URL(request.url);
   const actor = await adminIdentity(request, env);
-  if (request.method === 'GET' && url.pathname === '/api/session') return json({ authenticated: actor.authenticated, ownerAuthenticated: actor.ownerAuthenticated, isAdmin: actor.isAdmin,role:actor.role,mustChangePassword:actor.mustChangePassword,username:actor.username,twoFactorEnabled:Boolean((await getAdminSecurity(env)).enabled)&&(!url.searchParams.has('username')||url.searchParams.get('username')===env.ADMIN_USERNAME) });
+  if (request.method === 'GET' && url.pathname === '/api/session') {
+    const username=url.searchParams.get('username');
+    const extraRequested=username!==null&&Boolean(env.ADDITIONAL_ADMIN_USERNAME)&&username.toLowerCase()===env.ADDITIONAL_ADMIN_USERNAME?.toLowerCase();
+    const securityEnv=adminSecurityEnv(env,username===null?actor.accountId:extraRequested?ADDITIONAL_ADMIN_ID:null);
+    const adminRequested=username===null||extraRequested||username===env.ADMIN_USERNAME;
+    return json({ authenticated: actor.authenticated, ownerAuthenticated: actor.ownerAuthenticated, isAdmin: actor.isAdmin,role:actor.role,mustChangePassword:actor.mustChangePassword,username:actor.username,twoFactorEnabled:adminRequested&&Boolean((await getAdminSecurity(securityEnv)).enabled) });
+  }
   if (url.pathname.startsWith('/api/admin/') && !actor.isAdmin) throw new ApiError(actor.authenticated ? 403 : 401, 'Vui lòng đăng nhập quản trị để tiếp tục.');
   if(url.pathname.startsWith('/api/admin/')&&actor.mustChangePassword)throw new ApiError(403,'Vui lòng đổi mật khẩu tạm trước khi sử dụng trang quản lý.');
   if(/^\/api\/admin\/(?:payment-settings|security)(?:\/|$)/.test(url.pathname)&&actor.role!=='admin')throw new ApiError(403,'Chỉ admin chính được truy cập chức năng này.');
   if (['POST', 'PATCH', 'PUT', 'DELETE'].includes(request.method) && request.headers.get('Origin') !== url.origin) throw new ApiError(403, 'Nguồn gửi yêu cầu không hợp lệ. Vui lòng dùng website để đặt hàng.');
   if (!env.DB) throw new ApiError(503, 'Hệ thống đơn hàng đang được thiết lập. Vui lòng thử lại sau.');
 
-  if(/^\/api\/admin\/security(?:\/(?:setup|enable|disable))?$/.test(url.pathname))return json(await adminSecurity(request,env,request.method==='POST'?await readJson(request):{},actor));
+  if(/^\/api\/admin\/security(?:\/(?:setup|enable|disable))?$/.test(url.pathname))return json(await adminSecurity(request,adminSecurityEnv(env,actor.accountId),request.method==='POST'?await readJson(request):{},actor));
   if(url.pathname.startsWith('/api/admin/zalo-notifications')){
     const retry=/^\/api\/admin\/zalo-notifications\/([0-9a-f-]{36})\/retry$/.exec(url.pathname);
     if(retry&&request.method==='POST')return json(await retryNotification(env,retry[1]));
