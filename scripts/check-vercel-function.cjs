@@ -23,12 +23,18 @@ class CaptureResponse extends Writable{
  const keys=['HUEART_BACKEND_URL','HUEART_BACKEND_SERVICE_TOKEN','HUEART_BACKEND_BRIDGE_TOKEN','HUEART_PUBLIC_HOSTS','HUEART_BANNERS_ENABLED','BLOB_READ_WRITE_TOKEN'];
  const saved=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
  try{
-  await fs.mkdir(workPath,{recursive:true});await fs.symlink(path.join(source,'node_modules'),path.join(workPath,'node_modules'),process.platform==='win32'?'junction':'dir');
+  // Use real dependency files: tracing a directory junction produces a non-portable artifact.
+  await fs.mkdir(workPath,{recursive:true});await fs.cp(path.join(source,'node_modules'),path.join(workPath,'node_modules'),{recursive:true,dereference:true});
   const names=['api/backend.ts','api/tsconfig.json','package.json','tsconfig.json']; for(const dir of ['server','src'])for(const name of await fs.readdir(path.join(source,dir),{recursive:true}))if(/\.(ts|tsx|json|mjs)$/.test(name))names.push(dir+'/'+name.replaceAll('\\','/')); const files={};for(const name of names)files[name]=new FileFsRef({fsPath:path.join(source,name)});
   const result=await build({files,entrypoint:'api/backend.ts',workPath,config:{functions:{'api/backend.ts':{installCommand:''}},projectSettings:{nodeVersion:'24.x'}},meta:{isDev:false}});
   assert.equal(result.output.runtime,'nodejs24.x');console.log('Compiler completed; packaging runtime files.');
-  const linkedDependencies=process.platform==='win32'&&Boolean(result.output.files.node_modules);if(linkedDependencies){await fs.mkdir(out,{recursive:true});await fs.symlink(path.join(source,'node_modules'),path.join(out,'node_modules'),'junction');}for(const[name,file]of Object.entries(result.output.files)){if(linkedDependencies&&(name==='node_modules'||name.startsWith('node_modules/')||path.isAbsolute(name)&&path.resolve(name).startsWith(path.join(source,'node_modules')+path.sep)))continue;
-   const artifactName=path.isAbsolute(name)?path.relative(source,name):name;const target=path.resolve(out,artifactName);assert.ok(target.startsWith(out+path.sep),'Unexpected artifact path: '+name);
+  for(const[name,file]of Object.entries(result.output.files)){
+   let artifactName=name;
+   if(path.isAbsolute(name)){
+    const root=[workPath,source].find(dir=>path.resolve(name).startsWith(dir+path.sep));
+    assert.ok(root,'Unexpected absolute artifact path: '+name);artifactName=path.relative(root,name);
+   }
+   const target=path.resolve(out,artifactName);assert.ok(target.startsWith(out+path.sep),'Unexpected artifact path: '+name);
    await fs.mkdir(path.dirname(target),{recursive:true});try{await pipeline(file.toStream(),createWriteStream(target));}catch(error){console.error('Failed runtime file:',name);throw error;}
   }
   const {default:handler}=await import(pathToFileURL(path.join(out,'api/backend.js')).href);
