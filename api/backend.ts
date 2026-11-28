@@ -3,6 +3,7 @@ import type { IncomingMessage,ServerResponse } from 'node:http';
 import { Readable } from 'node:stream';
 import process from 'node:process';
 import { proxyApi,MAX_VERCEL_BODY } from '../server/vercelProxy.ts';
+import {zaloConnect} from '../server/zaloConnect.ts';
 
 export default async function handler(req:IncomingMessage & {body?:unknown},res:ServerResponse){
   for(const [key,value] of Object.entries(securityHeaders()))res.setHeader(key,value);
@@ -35,7 +36,7 @@ export default async function handler(req:IncomingMessage & {body?:unknown},res:
     const bannerResponse=process.env.HUEART_BANNERS_ENABLED==='true'&&bannerRoute
       ?await (await import('../server/banner-gateway.generated.mjs')).bannerGateway(incoming,{...backendConfig,blobToken:process.env.BLOB_READ_WRITE_TOKEN,prefix:process.env.VERCEL_ENV==='production'?'hueart-banners/production/':'hueart-banners/preview/'})
       :null;
-    const result=bannerResponse||await proxyApi(incoming,backendConfig);
+    const result=bannerResponse||await zaloConnect(incoming,backendConfig)||await proxyApi(incoming,backendConfig);
     res.statusCode=result.status;
     result.headers.forEach((value,key)=>{if(key.toLowerCase()!=='set-cookie')res.setHeader(key,value);});
     const cookies=result.headers.getSetCookie();if(cookies.length)res.setHeader('Set-Cookie',cookies);

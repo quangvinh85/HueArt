@@ -2286,5 +2286,205 @@
   "Chưa có thông tin chuyển khoản. Vui lòng liên hệ người bán.": [
     "Bank transfer details are not available. Please contact the seller.",
     "Les coordonnées bancaires ne sont pas disponibles. Veuillez contacter le vendeur."
+  ],
+  "Khi khách đặt hàng thành công, cửa hàng tự gửi thông tin đơn tới nơi bạn chọn trên Zalo.": [
+    "After a successful checkout, the shop automatically sends the order to your selected Zalo conversation.",
+    "Après une commande réussie, la boutique envoie automatiquement les détails à la conversation Zalo choisie."
+  ],
+  "Đang tự gửi đơn hàng mới": [
+    "New order notifications are on",
+    "Notifications des nouvelles commandes activées"
+  ],
+  "Đã lưu kết nối · Chưa bật tự gửi": [
+    "Connection saved · Automatic notifications are off",
+    "Connexion enregistrée · Envoi automatique désactivé"
+  ],
+  "Chưa kết nối nơi nhận đơn": [
+    "No order recipient connected",
+    "Aucun destinataire connecté"
+  ],
+  "Nút chat Zalo ở cửa hàng hoạt động riêng với thông báo đơn hàng.": [
+    "The public Zalo chat button is separate from order notifications.",
+    "Le bouton de discussion Zalo est indépendant des notifications de commande."
+  ],
+  "Đổi nơi nhận thông báo": [
+    "Change recipient",
+    "Changer le destinataire"
+  ],
+  "Gửi tin kiểm tra": [
+    "Send a test message",
+    "Envoyer un message de test"
+  ],
+  "1. Kết nối với Zalo": [
+    "1. Connect to Zalo",
+    "1. Se connecter à Zalo"
+  ],
+  "Mã kết nối do Zalo cấp": [
+    "Connection code from Zalo",
+    "Code de connexion fourni par Zalo"
+  ],
+  "Dán Bot Token tại đây": [
+    "Paste the Bot Token here",
+    "Collez le Bot Token ici"
+  ],
+  "Dùng tài khoản Zalo số {0} để nhận đơn và thực hiện các bước bên dưới.": [
+    "Use the Zalo account for {0} to receive orders and complete the steps below.",
+    "Utilisez le compte Zalo du {0} pour recevoir les commandes et suivre les étapes ci-dessous."
+  ],
+  "Chỉ nhập mã trên trang admin này. Mã được lưu bảo mật và không hiển thị cho khách.": [
+    "Enter this code only on this admin page. It is stored securely and is never shown to customers.",
+    "Saisissez ce code uniquement sur cette page. Il est conservé de manière sécurisée et jamais affiché aux clients."
+  ],
+  "Đang kiểm tra…": [
+    "Checking…",
+    "Vérification…"
+  ],
+  "Kiểm tra kết nối": [
+    "Check connection",
+    "Vérifier la connexion"
+  ],
+  "Đã kết nối: {0}": [
+    "Connected: {0}",
+    "Connecté : {0}"
+  ],
+  "2. Chọn nơi nhận đơn": [
+    "2. Choose where orders arrive",
+    "2. Choisir le destinataire"
+  ],
+  "Gửi đơn hàng tới": [
+    "Send orders to",
+    "Envoyer les commandes à"
+  ],
+  "Zalo cá nhân": [
+    "Personal Zalo account",
+    "Compte Zalo personnel"
+  ],
+  "Nhóm Zalo của cửa hàng": [
+    "Shop Zalo group",
+    "Groupe Zalo de la boutique"
+  ],
+  "Hoàn thành bước 1 trước để tiếp tục.": [
+    "Complete step 1 to continue.",
+    "Terminez la première étape pour continuer."
+  ],
+  "Mã xác nhận nơi nhận": [
+    "Recipient confirmation code",
+    "Code de confirmation du destinataire"
+  ],
+  "Mã có hiệu lực 10 phút. Bạn chỉ cần xác nhận một lần, không phải nhập ID nhóm.": [
+    "The code is valid for 10 minutes. Confirm once; no conversation ID is needed.",
+    "Le code est valable 10 minutes. Confirmez une seule fois, sans saisir un identifiant de conversation."
+  ],
+  "Tôi đã gửi mã · Xác nhận nơi nhận": [
+    "Code sent · Confirm recipient",
+    "Code envoyé · Confirmer le destinataire"
+  ],
+  "Tạo mã mới": [
+    "Generate a new code",
+    "Générer un nouveau code"
+  ],
+  "Đã xác nhận: {0}": [
+    "Confirmed: {0}",
+    "Confirmé : {0}"
+  ],
+  "3. Gửi thử và bật tự động": [
+    "3. Test and enable notifications",
+    "3. Tester et activer les notifications"
+  ],
+  "Lưu nơi nhận và gửi tin thử": [
+    "Save recipient and send a test",
+    "Enregistrer et envoyer un test"
+  ],
+  "Tự động nhận đơn mới": [
+    "Automatic new order notifications",
+    "Notifications automatiques des commandes"
+  ],
+  "Tạm dừng tự gửi": [
+    "Pause notifications",
+    "Suspendre les notifications"
+  ],
+  "Bật tự gửi đơn hàng mới": [
+    "Enable new order notifications",
+    "Activer les notifications de commande"
+  ],
+  "Thông tin kết nối dành cho hỗ trợ": [
+    "Connection details for support",
+    "Informations de connexion pour assistance"
+  ],
+  "Mã nơi nhận đã lưu: {0}": [
+    "Saved recipient ID: {0}",
+    "Identifiant du destinataire : {0}"
+  ],
+  "Không chia sẻ mã kết nối Bot Token cho người khác.": [
+    "Do not share your Bot Token.",
+    "Ne partagez pas votre Bot Token."
+  ],
+  "Cập nhật trạng thái gửi": [
+    "Refresh delivery status",
+    "Actualiser les envois"
+  ],
+  "Gửi lại đơn này": [
+    "Resend this order",
+    "Renvoyer cette commande"
+  ],
+  "Mở cài đặt bên cạnh và làm theo 3 bước: kết nối Zalo, chọn nơi nhận, gửi thử rồi bật tự động.": [
+    "Open settings and follow three steps: connect Zalo, choose a recipient, then test and enable notifications.",
+    "Ouvrez les paramètres et suivez trois étapes : connexion Zalo, choix du destinataire, puis test et activation."
+  ],
+  "Mở cuộc trò chuyện riêng với bot trên Zalo và gửi đúng mã dưới đây.": [
+    "Open a private chat with the bot on Zalo and send the exact code below.",
+    "Ouvrez une conversation privée avec le bot et envoyez le code ci-dessous."
+  ],
+  "Trên điện thoại, mở Zalo → tìm Zalo Bot Manager → Tạo bot. Đặt tên “Bot HueArt”. Zalo sẽ gửi cho bạn một mã kết nối có tên Bot Token; sao chép mã đó vào ô bên dưới.": [
+    "On your phone, open Zalo → find Zalo Bot Manager → Create bot. Name it “Bot HueArt”. Zalo will send a connection code called Bot Token; paste it below.",
+    "Sur votre téléphone, ouvrez Zalo → recherchez Zalo Bot Manager → Créer un bot. Nommez-le « Bot HueArt ». Zalo vous envoie un code appelé Bot Token ; collez-le ci-dessous."
+  ],
+  "Bot này chưa được Zalo cấp quyền vào nhóm. Tính năng nhóm đang được Zalo triển khai thử nghiệm. Bạn có thể chọn Zalo cá nhân trong lúc chờ; cửa hàng không tự đăng ký dịch vụ trả phí.": [
+    "Zalo has not enabled group access for this bot. Group support is still in beta. You can use a personal Zalo account instead; the shop does not subscribe to paid services automatically.",
+    "Zalo n’a pas activé l’accès aux groupes pour ce bot. Cette fonctionnalité est en bêta. Vous pouvez choisir un compte personnel ; la boutique ne souscrit pas automatiquement à un service payant."
+  ],
+  "Trong Zalo Bot Creator, mở bot → Mời Bot vào nhóm. Chia sẻ lời mời vào nhóm nội bộ nhận đơn và nhờ trưởng nhóm xác nhận thêm bot. Sau đó, trong nhóm gõ @, chọn tên bot rồi gửi kèm mã dưới đây.": [
+    "In Zalo Bot Creator, open the bot → Invite bot to group. Share the invitation in your internal order group and ask its owner to approve it. Then mention the bot with @ and send the code below in that group.",
+    "Dans Zalo Bot Creator, ouvrez le bot → Inviter dans un groupe. Partagez l’invitation dans le groupe interne de la boutique et demandez au responsable de l’accepter. Mentionnez ensuite le bot avec @ et envoyez le code ci-dessous."
+  ],
+  "Nơi nhận này sẽ thấy tên, số điện thoại, địa chỉ giao hàng và nội dung đơn của khách. Chỉ chọn nhóm nội bộ hoặc tài khoản được phép xử lý đơn.": [
+    "This recipient can see customer names, phone numbers, delivery addresses and order details. Choose only an internal group or an account authorized to handle orders.",
+    "Ce destinataire reçoit les noms, téléphones, adresses de livraison et détails des commandes. Choisissez uniquement un groupe interne ou un compte autorisé."
+  ],
+  "Đơn đặt thành công sẽ tự gửi tới nơi nhận đã lưu. Các đơn cũ chỉ gửi lại khi bạn chọn từng đơn bên dưới.": [
+    "Successful orders are sent automatically to the saved recipient. Older orders are resent only when you select them below.",
+    "Les commandes réussies sont envoyées automatiquement au destinataire enregistré. Les anciennes commandes ne sont renvoyées que si vous les sélectionnez ci-dessous."
+  ],
+  "Nếu đã nhận được tin thử đúng nơi, bấm nút dưới để tự nhận các đơn mới.": [
+    "If the test arrived in the correct conversation, enable notifications below.",
+    "Si le test est arrivé à la bonne conversation, activez les notifications ci-dessous."
+  ],
+  "Bấm “Gửi tin kiểm tra” ở trên, kiểm tra đúng nơi nhận rồi bật tự động.": [
+    "Send a test above, check the recipient, then enable notifications.",
+    "Envoyez un test ci-dessus, vérifiez le destinataire, puis activez les notifications."
+  ],
+  "Đơn vẫn được lưu nếu Zalo gửi lỗi. Kiểm tra Zalo trước khi gửi lại để tránh trùng thông báo.": [
+    "Orders remain saved if Zalo delivery fails. Check Zalo before retrying to avoid duplicate messages.",
+    "Les commandes restent enregistrées si l’envoi Zalo échoue. Vérifiez Zalo avant de réessayer pour éviter les doublons."
+  ],
+  "Số này dùng cho khách bấm chat. Để nhận đơn tự động vào nhóm hoặc Zalo cá nhân, làm theo hướng dẫn Thông báo đơn hàng qua Zalo bên dưới.": [
+    "This number is for customer chat. To receive orders in a group or personal Zalo account, follow the order notification setup below.",
+    "Ce numéro sert aux discussions clients. Pour recevoir les commandes dans un groupe ou un compte Zalo personnel, suivez les instructions ci-dessous."
+  ],
+  "Mã có hiệu lực 10 phút. Chỉ cần xác nhận một lần để chọn đúng nơi nhận đơn.": [
+    "The code is valid for 10 minutes. Confirm once to select the correct recipient.",
+    "Le code est valable 10 minutes. Confirmez une seule fois pour choisir le bon destinataire."
+  ],
+  "Đã gửi tin thử. Kiểm tra tin có tới đúng nơi nhận trên Zalo trước khi bật tự động.": [
+    "Test sent. Check it arrived in the correct Zalo conversation before enabling notifications.",
+    "Test envoyé. Vérifiez qu’il est arrivé à la bonne conversation Zalo avant d’activer les notifications."
+  ],
+  "Đã tạm dừng thông báo. Đơn hàng vẫn được lưu bình thường.": [
+    "Notifications paused. Orders are still saved normally.",
+    "Notifications suspendues. Les commandes restent enregistrées normalement."
+  ],
+  "Đã bật tự gửi đơn hàng mới qua Zalo.": [
+    "Automatic Zalo notifications are enabled for new orders.",
+    "Les notifications Zalo sont activées pour les nouvelles commandes."
   ]
 }
