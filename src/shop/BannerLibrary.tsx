@@ -37,16 +37,17 @@ export default function BannerLibrary({selected,onSelect,disabled}:{selected:str
    const form=new FormData();form.append('image',blob,'banner.jpg');form.append('name',name.trim());
    const response=await fetch('/api/admin/homepage-banners',{method:'POST',credentials:'same-origin',body:form});
    const data=await response.json();if(!response.ok)throw new Error(data.error||'Không tải được ảnh nền.');
-   setBanners(items=>[data,...items]);onSelect(data);setBitmap(null);bitmapRef.current?.close();bitmapRef.current=null;setPreview('');
+   setBanners(items=>[data,...items.filter(item=>item.id!==data.id)]);onSelect(data);setBitmap(null);bitmapRef.current?.close();bitmapRef.current=null;setPreview('');
   }catch(e){setError(e instanceof Error?e.message:'Không lưu được ảnh nền.');}finally{setBusy(false);}
  }
  return <div className="banner-library"><h2>Thư viện ảnh nền cửa hàng</h2>
   <p className="admin-note">Ảnh nền riêng, không đưa vào danh mục tác phẩm bán. Chọn JPG / PNG / WebP tối đa 10 MB, ít nhất 1600 × 900 px; khuyến nghị 1920 × 1080 px. Ảnh được cắt 16:9 thành 1600 × 900 px, tối đa 2 MB khi lưu. Lưu tối đa 50 banner để chọn lại.</p>
+  <p className="admin-note">Banner đã lưu là ảnh công khai, kể cả khi chưa chọn làm ảnh nền. Chỉ tải ảnh bạn muốn công bố.</p>
   {error&&<p role="alert" className="shop-order-error">{error}</p>}
   <label>Upload ảnh nền mới<input type="file" accept="image/jpeg,image/png,image/webp" disabled={locked||banners.length>=50} onChange={e=>{void choose(e.target.files?.[0]);e.target.value='';}}/></label>
   {decoding&&<p role="status">Đang đọc ảnh…</p>}
   {bitmap&&<div className="banner-crop"><h3>Cắt và căn chỉnh ảnh</h3>
-   <label>Tên banner<input maxLength={100} value={name} disabled={locked} onChange={e=>setName(e.target.value)}/></label>
+   <label>Tên banner<input maxLength={100} value={name} disabled={locked} onChange={e=>setName(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault();}}/></label>
    <canvas ref={canvas} width={1600} height={900} hidden/>
    <div className="banner-view-options"><button type="button" aria-pressed={!mobile} onClick={()=>setMobile(false)}>Máy tính · 16:9</button><button type="button" aria-pressed={mobile} onClick={()=>setMobile(true)}>Điện thoại · vùng giữa ảnh</button></div>
    <div className={'banner-live-preview'+(mobile?' is-mobile':'')} style={{backgroundImage:preview?`url(${preview})`:undefined}}><div><small>Góc nhìn từ xứ Huế</small><strong>NHIẾP ẢNH NGHỆ THUẬT HUẾ</strong><span>Mang một tác phẩm nghệ thuật về với bạn</span></div></div>

@@ -1,6 +1,5 @@
-import jpeg from 'jpeg-js';
+import {prepareBanner} from './bannerImage';
 import {ApiError} from './orders';
-import {readMultipart,jpegSize} from './media';
 import {limitRequest,reserveMedia,releaseMedia} from './limits';
 
 const prefix='homepage_banner:';
@@ -20,18 +19,7 @@ export async function homepageBanners(request:Request,env:any,rateKey:string){
   if(!env.BUCKET)throw new ApiError(503,'Kho ảnh nền chưa được cấu hình.');
   await limitRequest(env,'homepage-banner:'+rateKey,20,3600);
   if(!request.headers.get('Content-Type')?.startsWith('multipart/form-data'))throw new ApiError(415,'Vui lòng tải ảnh qua biểu mẫu.');
-  const form=await readMultipart(request,2*1048576+16384),image=form.get('image'),name=form.get('name');
-  if(!(image instanceof File)||image.type!=='image/jpeg'||!image.size||image.size>2*1048576)throw new ApiError(400,'Ảnh nền sau khi cắt phải là JPG, tối đa 2 MB.');
-  if(typeof name!=='string'||!name.trim()||name.length>100)throw new ApiError(400,'Tên ảnh nền tối đa 100 ký tự.');
-  const bytes=new Uint8Array(await image.arrayBuffer()),size=jpegSize(bytes);
-  if(size?.width!==1600||size.height!==900)throw new ApiError(400,'Ảnh nền phải có kích thước 1600 × 900 px (16:9).');
-  let decoded;
-  try{decoded=jpeg.decode(bytes,{useTArray:true,formatAsRGBA:true,tolerantDecoding:false,maxResolutionInMP:1.5,maxMemoryUsageInMB:48});}catch{throw new ApiError(400,'Không giải mã được ảnh nền.');}
-  if(decoded.width!==1600||decoded.height!==900)throw new ApiError(400,'Kích thước ảnh nền không hợp lệ.');
-  // Re-encode to remove metadata and reject malformed image payloads.
-  const full=new Uint8Array(jpeg.encode(decoded,82).data),small=new Uint8Array(320*180*4);
-  for(let y=0;y<180;y++)for(let x=0;x<320;x++){const p=((y*5)*1600+x*5)*4;small.set(decoded.data.subarray(p,p+4),(y*320+x)*4);}
-  const thumb=new Uint8Array(jpeg.encode({width:320,height:180,data:small},70).data);
+  const {name,full,thumb}=await prepareBanner(request);
   const id=crypto.randomUUID(),key=prefix+id,objectKey='homepage-banners/'+id;
   const banner={id,name:name.trim(),imageUrl:'/api/homepage-banners/'+id,thumbnailUrl:'/api/homepage-banners/'+id+'?size=thumb',width:1600,height:900,createdAt:new Date().toISOString(),ready:false};
   await reserveMedia(env,'banner-'+id,full.length+thumb.length);

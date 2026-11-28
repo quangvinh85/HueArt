@@ -25,11 +25,17 @@ export default async function handler(req:IncomingMessage & {body?:unknown},res:
       publicUrl.pathname='/api/'+publicUrl.searchParams.get('__hueart_route');
       publicUrl.searchParams.delete('__hueart_route');
     }
-    const result=await proxyApi(new Request(publicUrl,{method:req.method,headers,body:body?new Uint8Array(body).buffer:undefined}),{
+    const incoming=new Request(publicUrl,{method:req.method,headers,body:body?new Uint8Array(body).buffer:undefined});
+    const backendConfig={
       backendUrl:process.env.HUEART_BACKEND_URL,
       serviceToken:process.env.HUEART_BACKEND_SERVICE_TOKEN,
       bridgeToken:process.env.HUEART_BACKEND_BRIDGE_TOKEN,
-    });
+    };
+    const bannerRoute=/^\/api\/(?:homepage-settings|admin\/(?:homepage-settings|homepage-banners)|homepage-banners\/[0-9a-f-]{36})$/.test(publicUrl.pathname);
+    const bannerResponse=process.env.HUEART_BANNERS_ENABLED==='true'&&bannerRoute
+      ?await (await import('../server/banner-gateway.generated.mjs')).bannerGateway(incoming,{...backendConfig,blobToken:process.env.BLOB_READ_WRITE_TOKEN,prefix:process.env.VERCEL_ENV==='production'?'hueart-banners/production/':'hueart-banners/preview/'})
+      :null;
+    const result=bannerResponse||await proxyApi(incoming,backendConfig);
     res.statusCode=result.status;
     result.headers.forEach((value,key)=>{if(key.toLowerCase()!=='set-cookie')res.setHeader(key,value);});
     const cookies=result.headers.getSetCookie();if(cookies.length)res.setHeader('Set-Cookie',cookies);
