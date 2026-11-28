@@ -44,7 +44,8 @@ export async function bannerGateway(request:Request,config:Config,send:typeof fe
   }
   const token=config.blobToken,key=config.prefix+'manifest.json';
   const readState=async()=>{
-   const object=await operations.get(key,{token,access:'private',useCache:false});
+   // Compressed JSON can carry a weak representation ETag that cannot be used for ifMatch.
+   const object=await operations.get(key,{token,access:'private',useCache:false,headers:{'Accept-Encoding':'identity'}});
    if(!object)return {state:{revision:0,banners:[]} as State,etag:null as string|null};
    if(object.statusCode!==200||!object.stream||!object.blob.etag)throw new Error('Banner manifest unavailable');
    const bytes=await readBoundedBytes(new Request(url,{method:'POST',body:object.stream,duplex:'half'} as RequestInit),131072);
