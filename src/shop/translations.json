@@ -2630,5 +2630,33 @@
   "Zalo đã xác nhận": [
     "Confirmed Zalo account",
     "Compte Zalo confirmé"
+  ],
+  "Phí quản lý website {0}%": [
+    "Website management fee {0}%",
+    "Frais de gestion du site : {0} %"
+  ],
+  "Vui lòng đồng ý tác giả nhận 70% và phí quản lý 30% trước khi gửi.": [
+    "Please agree to the photographer receiving 70% and a 30% management fee before submitting.",
+    "Veuillez accepter la part de 70 % pour l’auteur et les frais de gestion de 30 % avant l’envoi."
+  ],
+  "Tác giả nhận 70% doanh thu bán ảnh; 30% còn lại là phí quản lý website. Giá chỉ được công khai sau khi admin chấp nhận tác phẩm.": [
+    "The photographer receives 70% of photo sales revenue; the remaining 30% covers website management. Prices are published only after admin approval.",
+    "L’auteur reçoit 70 % des revenus de vente ; les 30 % restants couvrent la gestion du site. Les prix sont publiés après validation de l’administrateur."
+  ],
+  "Tôi đã đọc và đồng ý: tác giả nhận 70% doanh thu bán ảnh; 30% còn lại là phí quản lý website.": [
+    "I have read and agree: the photographer receives 70% of photo sales revenue, and the remaining 30% is the website management fee.",
+    "J’ai lu et j’accepte : l’auteur reçoit 70 % des revenus de vente et les 30 % restants constituent les frais de gestion du site."
+  ],
+  "Hồ sơ này chưa ghi nhận xác nhận điều kiện cộng tác.": [
+    "This submission has no recorded agreement to the collaboration terms.",
+    "Cette proposition ne comporte pas d’accord enregistré sur les conditions de collaboration."
+  ],
+  "Đã đồng ý phân chia doanh thu": [
+    "Revenue split accepted",
+    "Répartition des revenus acceptée"
+  ],
+  "Tác giả: {0}% · Phí quản lý website: {1}%": [
+    "Photographer: {0}% · Website management: {1}%",
+    "Auteur : {0} % · Gestion du site : {1} %"
   ]
 }

@@ -150,7 +150,7 @@ test('admin keeps its URL when the asset service canonicalizes /index.html', asy
 test('submission stores a private image once and permits admin review only', async () => {
   const f=fixture();
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jvhoAAAAASUVORK5CYII=','base64');
-  const metadata={submissionKey:crypto.randomUUID(),title:'Huế trong tôi',titleEn:'My Hue',titleFr:'Mon Hué',authorName:'Tác giả An',authorPhone:'0901234567',authorEmail:'',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-07-v2'};
+  const metadata={submissionKey:crypto.randomUUID(),title:'Huế trong tôi',titleEn:'My Hue',titleFr:'Mon Hué',authorName:'Tác giả An',authorPhone:'0901234567',authorEmail:'',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3'};
   const upload=async(bytes=png)=>{
     const form=new FormData();form.append('image',new File([bytes],'photo.png',{type:'image/png'}));addPreviews(form);form.append('metadata',JSON.stringify(metadata));
     return worker.fetch(new Request(origin+'/api/submissions',{method:'POST',headers:{Origin:origin},body:form}),f.env);
@@ -171,7 +171,7 @@ test('submission stores a private image once and permits admin review only', asy
 
 test('submission rejects disguised SVG, missing rights confirmation and cross-origin writes', async()=>{
   const f=fixture();
-  const form=new FormData();form.append('image',new File(['<svg onload="alert(1)"></svg>'],'photo.png',{type:'image/png'}));addPreviews(form);form.append('metadata',JSON.stringify({submissionKey:crypto.randomUUID(),title:'Huế',authorName:'Tác giả',authorPhone:'0901234567',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-07-v2'}));
+  const form=new FormData();form.append('image',new File(['<svg onload="alert(1)"></svg>'],'photo.png',{type:'image/png'}));addPreviews(form);form.append('metadata',JSON.stringify({submissionKey:crypto.randomUUID(),title:'Huế',authorName:'Tác giả',authorPhone:'0901234567',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3'}));
   assert.equal((await worker.fetch(new Request(origin+'/api/submissions',{method:'POST',headers:{Origin:origin},body:form}),f.env)).status,400);
   assert.equal((await worker.fetch(new Request(origin+'/api/submissions',{method:'POST',body:form}),f.env)).status,403);
   assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS count FROM artwork_submissions').get().count,0);
@@ -271,7 +271,7 @@ test('accepting a submitted photo publishes it, enables all purchase options and
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jvhoAAAAASUVORK5CYII=','base64');
   const form=new FormData();
   form.append('image',new File([png],'new-art.png',{type:'image/png'}));
-  addPreviews(form);form.append('metadata',JSON.stringify({submissionKey:crypto.randomUUID(),title:'Tác phẩm đã duyệt',titleEn:'Approved artwork',titleFr:'Œuvre acceptée',authorName:'Nguyễn An',authorPhone:'0901234567',authorEmail:'private@example.com',location:'Huế',story:'Câu chuyện tác phẩm',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-07-v2'}));
+  addPreviews(form);form.append('metadata',JSON.stringify({submissionKey:crypto.randomUUID(),title:'Tác phẩm đã duyệt',titleEn:'Approved artwork',titleFr:'Œuvre acceptée',authorName:'Nguyễn An',authorPhone:'0901234567',authorEmail:'private@example.com',location:'Huế',story:'Câu chuyện tác phẩm',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3'}));
   const submitted=await worker.fetch(new Request(origin+'/api/submissions',{method:'POST',headers:{Origin:origin},body:form}),f.env);assert.equal(submitted.status,201);
   const id=f.sqlite.prepare('SELECT id FROM artwork_submissions').get().id;
   const artworkId='submission-'+id;
@@ -444,7 +444,7 @@ function uploadForm(metadata,bytes=adminUploadPng){const form=new FormData();for
 async function uploadAdmin(f,metadata,headers=owner,originHeader=origin,bytes=adminUploadPng){return worker.fetch(new Request(origin+'/api/admin/artworks',{method:'POST',headers:{Origin:originHeader,...headers},body:uploadForm(metadata,bytes)}),f.env);}
 
 test('admin can add and immediately sell a photo without submitting a contact phone; retries create only one record',async()=>{
- const f=fixture(),metadata={submissionKey:crypto.randomUUID(),title:'Ảnh admin mới',titleEn:'Admin photo',titleFr:'Photo admin',authorName:'Đặng Huy Trứ',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-07-v2',publish:true};
+ const f=fixture(),metadata={submissionKey:crypto.randomUUID(),title:'Ảnh admin mới',titleEn:'Admin photo',titleFr:'Photo admin',authorName:'Đặng Huy Trứ',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3',publish:true};
  assert.equal((await uploadAdmin(f,metadata,{})).status,401);
  assert.equal((await uploadAdmin(f,metadata,ownerIdentity)).status,403);
  assert.equal((await uploadAdmin(f,metadata,owner,'https://other.example')).status,403);
@@ -458,7 +458,7 @@ test('admin can add and immediately sell a photo without submitting a contact ph
 });
 
 test('admin can save a photo hidden from both the public catalogue and image endpoint',async()=>{
- const f=fixture(),metadata={submissionKey:crypto.randomUUID(),title:'Ảnh admin lưu ẩn',authorName:'Đặng Huy Trứ',collection:'perfume-river',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-07-v2',publish:false};
+ const f=fixture(),metadata={submissionKey:crypto.randomUUID(),title:'Ảnh admin lưu ẩn',authorName:'Đặng Huy Trứ',collection:'perfume-river',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3',publish:false};
  const saved=await uploadAdmin(f,metadata);assert.equal(saved.status,201);const receipt=await saved.json();
  assert.equal((await f.request('/api/catalog')).data.artworks.some(art=>art.id===receipt.artworkId),false);
  assert.equal((await f.request('/api/catalog/'+receipt.artworkId.slice(11)+'/preview')).status,404);
@@ -469,7 +469,7 @@ test('admin can save a photo hidden from both the public catalogue and image end
 });
 
 test('direct library upload rejects invalid files and public contributions cannot forge admin publication',async()=>{
- const f=fixture(),metadata={submissionKey:crypto.randomUUID(),title:'Ảnh thử',authorName:'Đặng Huy Trứ',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-07-v2',publish:true};
+ const f=fixture(),metadata={submissionKey:crypto.randomUUID(),title:'Ảnh thử',authorName:'Đặng Huy Trứ',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3',publish:true};
  assert.equal((await uploadAdmin(f,metadata,owner,origin,Buffer.from('<svg>not a photo</svg>'))).status,400);
  assert.equal((await uploadAdmin(f,{...metadata,publish:'yes'})).status,400);
  assert.equal((await uploadAdmin(f,{...metadata,rightsConfirmed:false})).status,400);
@@ -480,19 +480,19 @@ test('direct library upload rejects invalid files and public contributions canno
 test('a committed upload keeps its original image if the database write response is lost',async()=>{
  const f=fixture(),prepare=f.env.DB.prepare.bind(f.env.DB);
  f.env.DB.prepare=sql=>{const statement=prepare(sql);if(sql.startsWith('INSERT INTO artwork_submissions')){const run=statement.run.bind(statement);statement.run=async()=>{await run();throw new Error('Simulated lost database response');};}return statement;};
- const response=await uploadAdmin(f,{submissionKey:crypto.randomUUID(),title:'Ảnh giữ nguyên',authorName:'Test owner',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-07-v2',publish:true});assert.equal(response.status,200);const saved=await response.json();
+ const response=await uploadAdmin(f,{submissionKey:crypto.randomUUID(),title:'Ảnh giữ nguyên',authorName:'Test owner',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3',publish:true});assert.equal(response.status,200);const saved=await response.json();
  const image=await worker.fetch(new Request(origin+'/api/admin/submissions/'+saved.artworkId.slice(11)+'/original', {headers:owner}),f.env);assert.equal(image.status,200);assert.deepEqual(Buffer.from(await image.arrayBuffer()),adminUploadPng);
  assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS count FROM artwork_submissions').get().count,1);
 });
 
-test('contributors must accept the current 20% revenue terms and cannot forge the recorded percentages',async()=>{
+test('contributors must accept the current 30% management revenue terms and cannot forge the recorded percentages',async()=>{
  const f=fixture(),base={submissionKey:crypto.randomUUID(),title:'Ảnh cộng tác',authorName:'Test photographer',authorPhone:'0901234567',collection:'imperial-echoes',rightsConfirmed:true};
  const submit=data=>worker.fetch(new Request(origin+'/api/submissions',{method:'POST',headers:{Origin:origin},body:uploadForm(data)}),f.env);
  assert.equal((await submit(base)).status,400);
  assert.equal((await submit({...base,revenueTermsAccepted:true,revenueTermsVersion:'old'})).status,409);
- const before=Date.now();const saved=await submit({...base,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-07-v2',revenueTerms:{totalFeePercent:0,photographerPercent:100,acceptedAt:'1900-01-01'}});assert.equal(saved.status,201);
- const row=f.sqlite.prepare('SELECT * FROM artwork_submissions').get(),terms=JSON.parse(row.revenue_terms_json);assert.equal(row.submission_origin,'contributor');assert.equal(terms.totalFeePercent,20);assert.equal(terms.associationFundPercent,10);assert.equal(terms.administrationPercent,10);assert.equal(terms.photographerPercent,80);assert.ok(new Date(terms.acceptedAt).getTime()>=before);
- const reviewed=(await f.request('/api/admin/submissions',{headers:owner})).data.submissions[0];assert.equal(reviewed.revenueTerms.totalFeePercent,20);
+ const before=Date.now();const saved=await submit({...base,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3',revenueTerms:{totalFeePercent:0,photographerPercent:100,acceptedAt:'1900-01-01'}});assert.equal(saved.status,201);
+ const row=f.sqlite.prepare('SELECT * FROM artwork_submissions').get(),terms=JSON.parse(row.revenue_terms_json);assert.equal(row.submission_origin,'contributor');assert.equal(terms.totalFeePercent,30);assert.equal(terms.associationFundPercent,0);assert.equal(terms.administrationPercent,30);assert.equal(terms.photographerPercent,70);assert.ok(new Date(terms.acceptedAt).getTime()>=before);
+ const reviewed=(await f.request('/api/admin/submissions',{headers:owner})).data.submissions[0];assert.equal(reviewed.revenueTerms.totalFeePercent,30);
  const direct=await uploadAdmin(f,{submissionKey:crypto.randomUUID(),title:'Ảnh riêng admin',authorName:'Owner',collection:'imperial-echoes',rightsConfirmed:true,publish:true});assert.equal(direct.status,201);
  const own=f.sqlite.prepare("SELECT * FROM artwork_submissions WHERE submission_origin = 'admin'").get();assert.equal(own.revenue_terms_json,'{}');assert.equal((await f.request('/api/admin/submissions',{headers:owner})).data.submissions.length,1);
 });
@@ -561,7 +561,7 @@ test('collaboration counter includes accepted contributor photos and excludes di
  const metadata={submissionKey:crypto.randomUUID(),title:'Admin image',authorName:'Owner',collection:'imperial-echoes',rightsConfirmed:true,publish:true};
  assert.equal((await uploadAdmin(f,metadata)).status,201);
  assert.equal((await f.request('/api/site-stats')).data.contributions,100);
- const response=await worker.fetch(new Request(origin+'/api/submissions',{method:'POST',headers:{Origin:origin},body:uploadForm({...metadata,submissionKey:crypto.randomUUID(),authorPhone:'0901234567',revenueTermsAccepted:true,revenueTermsVersion:'2026-11-07-v2'})}),f.env);
+ const response=await worker.fetch(new Request(origin+'/api/submissions',{method:'POST',headers:{Origin:origin},body:uploadForm({...metadata,submissionKey:crypto.randomUUID(),authorPhone:'0901234567',revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3'})}),f.env);
  assert.equal(response.status,201);assert.equal((await f.request('/api/site-stats')).data.contributions,100);
  f.sqlite.prepare("UPDATE artwork_submissions SET status='accepted' WHERE submission_origin='contributor'").run();
  assert.equal((await f.request('/api/site-stats')).data.contributions,101);
@@ -589,7 +589,7 @@ test('Zalo keeps every detail of long orders within the API message limit',async
 
 test('author proposes three USD prices; approved catalogue and checkout use saved cents and the admin exchange rate',async()=>{
  const f=fixture(),pricesCents={'copyright':2234,'high-resolution':1234,'framed-print':899};
- const metadata={submissionKey:crypto.randomUUID(),title:'Tác phẩm có giá riêng',authorName:'Tác giả thử nghiệm',authorPhone:'0901234567',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-07-v2',pricesCents};
+ const metadata={submissionKey:crypto.randomUUID(),title:'Tác phẩm có giá riêng',authorName:'Tác giả thử nghiệm',authorPhone:'0901234567',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3',pricesCents};
  const submit=body=>worker.fetch(new Request(origin+'/api/submissions',{method:'POST',headers:{Origin:origin},body:uploadForm(body)}),f.env);
  const saved=await submit(metadata);assert.equal(saved.status,201);const record=await saved.json();const id=record.id||f.sqlite.prepare('SELECT id FROM artwork_submissions').get().id;
  assert.deepEqual(JSON.parse(f.sqlite.prepare('SELECT pricing_json FROM artwork_submissions').get().pricing_json),pricesCents);
@@ -608,7 +608,7 @@ test('author proposes three USD prices; approved catalogue and checkout use save
 });
 
 test('author prices reject incomplete, negative, fractional-cent, excessive and unknown values before storing files',async()=>{
- const f=fixture(),base={title:'Ảnh giá thử',authorName:'Tác giả',authorPhone:'0901234567',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-07-v2'};
+ const f=fixture(),base={title:'Ảnh giá thử',authorName:'Tác giả',authorPhone:'0901234567',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3'};
  for(const pricesCents of [[],null,{}, {'high-resolution':1000},{copyright:1000,'high-resolution':0,'framed-print':1000},{copyright:1000,'high-resolution':-1,'framed-print':1000},{copyright:1000,'high-resolution':100.5,'framed-print':1000},{copyright:1000,'high-resolution':1000001,'framed-print':1000},{copyright:1000,'high-resolution':'500','framed-print':1000},{copyright:1000,'high-resolution':500,'framed-print':1000,unknown:1000}]){
   const response=await worker.fetch(new Request(origin+'/api/submissions',{method:'POST',headers:{Origin:origin},body:uploadForm({...base,submissionKey:crypto.randomUUID(),pricesCents})}),f.env);assert.equal(response.status,400,JSON.stringify(pricesCents));
  }
@@ -617,7 +617,7 @@ test('author prices reject incomplete, negative, fractional-cent, excessive and 
 
 test('admin can save final prices before approval and publish atomically while preserving the author proposal and existing orders',async()=>{
  const f=fixture(),proposed={copyright:1000,'high-resolution':500,'framed-print':700},final={copyright:2000,'high-resolution':1250,'framed-print':900};
- const response=await worker.fetch(new Request(origin+'/api/submissions',{method:'POST',headers:{Origin:origin},body:uploadForm({submissionKey:crypto.randomUUID(),title:'Ảnh admin chốt giá',authorName:'Tác giả thử nghiệm',authorPhone:'0901234567',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-07-v2',pricesCents:proposed})}),f.env);assert.equal(response.status,201);
+ const response=await worker.fetch(new Request(origin+'/api/submissions',{method:'POST',headers:{Origin:origin},body:uploadForm({submissionKey:crypto.randomUUID(),title:'Ảnh admin chốt giá',authorName:'Tác giả thử nghiệm',authorPhone:'0901234567',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3',pricesCents:proposed})}),f.env);assert.equal(response.status,201);
  const id=f.sqlite.prepare('SELECT id FROM artwork_submissions').get().id,path='/api/admin/submissions/'+id;
  const save=(version,status,pricesCents,headers=owner)=>f.request(path,{method:'PATCH',headers,body:{version,status,adminNote:'Giá admin chốt',pricesCents}});
  assert.equal((await save(1,'accepted',final,{})).status,401);
@@ -709,7 +709,7 @@ test('owner can enroll encrypted 2FA, use one-time recovery and revoke other ses
 });
 
 test('invalid uploads, pixel bombs, request spam and exhausted storage fail before persistence',async()=>{
- const f=fixture(),metadata={submissionKey:crypto.randomUUID(),title:'Kiểm tra tải ảnh',authorName:'Tác giả',authorPhone:'0901234567',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-07-v2'};
+ const f=fixture(),metadata={submissionKey:crypto.randomUUID(),title:'Kiểm tra tải ảnh',authorName:'Tác giả',authorPhone:'0901234567',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3'};
  const send=async(image,preview=previewJpeg)=>{const form=new FormData();form.append('image',new File([image],'image.jpg',{type:'image/jpeg'}));for(const size of [160,480,960])form.append('preview'+size,new File([preview],'preview.jpg',{type:'image/jpeg'}));form.append('metadata',JSON.stringify({...metadata,submissionKey:crypto.randomUUID()}));return worker.fetch(new Request(origin+'/api/submissions',{method:'POST',headers:{Origin:origin},body:form}),f.env);};
  assert.equal((await send(previewJpeg.subarray(0,30))).status,400);
  const bomb=Buffer.from(previewJpeg);for(let i=2;i<bomb.length-9;i++)if(bomb[i]===255&&[192,193,194].includes(bomb[i+1])){bomb.writeUInt16BE(20001,i+5);break;}
