@@ -185,3 +185,13 @@ Nhận diện cần sự kiện có đúng mã, loại PRIVATE, người gửi k
 Tài liệu chính thức: https://bot.zapps.me/docs/apis/sendMessage/ ; https://bot.zapps.me/docs/apis/getUpdates/ .
 
 Khi token hợp lệ, trang admin chủ động chờ mã xác nhận trước lúc người dùng nhắn bot: mỗi lần đọc tối đa 5 giây, nghỉ 1 giây, tối đa 24 lượt hoặc khoảng 2 phút rồi dừng. Không lưu token trong trình duyệt; hủy chờ khi đổi bot, đóng thiết lập hoặc rời trang. Mã 408 từ Zalo nghĩa là chưa có sự kiện mới, được trả thành trạng thái pending (202), không phải lỗi kết nối. Lỗi thật chỉ trả mã/diễn giải an toàn, không phản chiếu description hoặc URL chứa token. Polling chỉ dùng trong thiết lập, không dùng để gửi đơn hàng.
+
+### Gửi Zalo trực tiếp trên Vercel
+
+Vercel chặn riêng /api/admin/zalo-notifications và checkout /api/orders qua zaloGateway. Phiên admin/sub-admin vẫn được xác minh với backend Sites. Gửi thử và gửi thông báo dùng API Zalo trực tiếp từ Vercel với timeout 12 giây; không proxy qua đường gửi Sites đang lỗi. Không chuyển ảnh, tài khoản hay đơn hàng khỏi D1/R2 cũ.
+
+Nếu chỉ có kết nối Sites cũ, UI giữ chatId đã xác nhận và yêu cầu nhập lại token một lần (API cũ không xuất token). Token mới và nội dung tin chưa gửi được mã hóa AES-GCM bằng khóa dẫn xuất riêng từ bridge token, lưu trong Blob private hiện có. Không tạo dịch vụ hoặc tài khoản mới. Mỗi môi trường có một file hueart-zalo/preview/notifications.json hoặc hueart-zalo/production/notifications.json; Preview không sửa cấu hình gửi của Production. Sau khi promote Production phải cập nhật kết nối ở môi trường Production.
+
+Bật gửi cần tin thử thành công cho đúng connectionId và đường gửi Sites đã tắt để tránh trùng. Không tự thay đổi cấu hình Sites. Checkout vẫn xác nhận/lưu ở Sites trước; receipt hợp lệ, đơn mới tạo sau lúc bật, trong 15 phút mới được xét gửi. Đơn cũ không tự phát lại. Lấy nhãn sản phẩm từ catalogue; số tiền dùng receipt backend, không tin giá phía trình duyệt. Một tin tóm tắt tối đa 2000 ký tự gồm tối đa 6 lựa chọn và link admin để xem đầy đủ.
+
+Ghi trạng thái sending bằng ETag/CAS trước khi gọi Zalo. Checkout trùng/concurrent không tự gửi thêm; lỗi gửi không làm thất bại hoặc xóa đơn. Lỗi mạng có thể đã được Zalo nhận, nên chỉ retry từng đơn do admin bấm sau khi kiểm tra. Tin thành công xóa payload khách hàng khỏi Blob; lịch sử thành công giữ 30 ngày, lịch sử UI 30 dòng mới nhất; tối đa 100 bản ghi chưa dọn, báo lỗi an toàn nếu đầy. Token, chatId và thông tin khách không được ghi log. Kho Blob không đọc được thì checkout vẫn đi qua backend cũ; cần xem đơn trong admin để đối chiếu các lần không có bản ghi thông báo. Giao dịch gửi bên ngoài không hỗ trợ exactly-once: mất phản hồi hoặc tiến trình dừng sau gửi cần admin đối chiếu.

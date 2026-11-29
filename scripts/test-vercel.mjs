@@ -8,3 +8,4 @@ await build({entryPoints:['server/zaloConnect.ts'],outfile:'.work-tests/zalo-con
 execFileSync(process.execPath,['tests/vercel-proxy.test.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['tests/banner-gateway.test.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['tests/zalo-connect.test.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['tests/zalo-gateway.test.mjs'],{stdio:'inherit'});

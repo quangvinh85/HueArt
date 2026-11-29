@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {requestApi} from './ordersApi';
 import {useShopLanguage} from './language';
 interface Delivery {order_id:string;order_number:string;status:string;last_error:string;sent_at:string|null;last_attempt_at:string|null;attempts:number}
-interface Settings {enabled:boolean;chatId:string;tokenConfigured:boolean;version:number;deliveries?:Delivery[]}
+interface Settings {enabled:boolean;chatId:string;tokenConfigured:boolean;version:number;requiresToken?:boolean;deliveries?:Delivery[]}
 interface Bot {name:string}
 interface Recipient {chatId:string;name:string}
 const statusLabels:Record<string,string>={pending:'Chờ gửi',sending:'Đang gửi',sent:'Đã gửi',failed:'Gửi lỗi',disabled:'Thông báo đang tắt'};
@@ -13,7 +13,7 @@ export default function ZaloNotificationsAdmin({zaloPhone=''}:{zaloPhone?:string
  const [setupOpen,setSetupOpen]=useState(true),[bot,setBot]=useState<Bot|null>(null),[code,setCode]=useState(newCode);
  const [recipient,setRecipient]=useState<Recipient|null>(null),[waiting,setWaiting]=useState(false);
  const load=async()=>setSettings(await requestApi<Settings>('/api/admin/zalo-notifications'));
- useEffect(()=>{let active=true;requestApi<Settings>('/api/admin/zalo-notifications').then(data=>{if(active){setSettings(data);setSetupOpen(!data.tokenConfigured||!data.chatId);}}).catch(()=>{if(active)setError('Không tải được cài đặt thông báo.');});return ()=>{active=false;};},[]);
+ useEffect(()=>{let active=true;requestApi<Settings>('/api/admin/zalo-notifications').then(data=>{if(active){setSettings(data);setSetupOpen(!data.chatId||!data.tokenConfigured&&!data.requiresToken);}}).catch(()=>{if(active)setError('Không tải được cài đặt thông báo.');});return ()=>{active=false;};},[]);
  useEffect(()=>{
   if(!bot||!setupOpen||recipient)return;
   let active=true,timer:ReturnType<typeof setTimeout>|undefined;
@@ -55,8 +55,12 @@ export default function ZaloNotificationsAdmin({zaloPhone=''}:{zaloPhone?:string
   <p className="admin-note">{tr('Tin nhắn gồm mã đơn, tên khách, số điện thoại, sản phẩm, số lượng, tổng tiền và thông tin giao hàng.')}</p>
   {error&&<p className="shop-order-error" role="alert">{tr(error)}</p>}{notice&&<p className="admin-success" role="status">{tr(notice)}</p>}
   {!settings?<button type="button" className="shop-secondary" disabled={busy} onClick={()=>void action(load)}>{tr('Tải lại')}</button>:<>
-   <div className={'admin-zalo-state'+(settings.enabled?' is-active':'')} role="status"><strong>{tr(settings.enabled?'Đang tự gửi đơn hàng mới':configured?'Đã lưu kết nối · Chưa bật tự gửi':'Chưa kết nối nơi nhận đơn')}</strong></div>
-   {setupOpen?<div className="admin-zalo-steps">
+   <div className={'admin-zalo-state'+(settings.enabled?' is-active':'')} role="status"><strong>{tr(settings.enabled?'Đang tự gửi đơn hàng mới':settings.requiresToken?'Đã xác nhận nơi nhận · Cần cập nhật đường gửi':configured?'Đã lưu kết nối · Chưa bật tự gửi':'Chưa kết nối nơi nhận đơn')}</strong></div>
+   {settings.requiresToken?<div className="admin-zalo-step">
+    <p>{tr('Nơi nhận đã được giữ lại. Nhập lại Bot Token một lần để chuyển sang đường gửi mới; không cần gửi lại mã xác nhận.')}</p>
+    <label>{tr('Mã kết nối do Zalo cấp')}<input type="password" autoComplete="new-password" spellCheck={false} maxLength={300} value={token} disabled={busy} onChange={e=>setToken(e.target.value)}/></label>
+    <button type="button" className="shop-primary" disabled={busy||!token.trim()} onClick={()=>void action(async()=>{const saved=await save(settings,false,settings.chatId,token.trim());setToken('');setSetupOpen(false);await enable(saved);})}>{tr(busy?'Đang kết nối…':'Cập nhật kết nối và bật nhận đơn')}</button>
+   </div>:setupOpen?<div className="admin-zalo-steps">
     {!bot?<section className="admin-zalo-step">
      <label>{tr('Mã kết nối do Zalo cấp')}<input type="password" autoComplete="new-password" spellCheck={false} maxLength={300} value={token} disabled={busy} placeholder={tr('Dán Bot Token tại đây')} onChange={e=>setToken(e.target.value)}/></label>
      <button type="button" className="shop-primary" disabled={busy||!token.trim()} onClick={()=>void action(async()=>{setRecipient(null);setBot(await requestApi<Bot>('/api/admin/zalo-connect',{method:'POST',body:JSON.stringify({action:'verify',token:token.trim()})}));setCode(newCode());})}>{tr(busy?'Đang kiểm tra…':'Kết nối Zalo')}</button>

@@ -2590,5 +2590,17 @@
   "Bot đang có một kết nối nhận tin khác. Hãy đóng các trang thiết lập bot khác rồi thử lại.": [
     "The bot has another message receiver connected. Close other bot setup pages and try again.",
     "Le bot possède une autre connexion de réception. Fermez les autres pages de configuration et réessayez."
+  ],
+  "Đã xác nhận nơi nhận · Cần cập nhật đường gửi": [
+    "Recipient confirmed · Update the sender connection",
+    "Destinataire confirmé · Mettre à jour la connexion d’envoi"
+  ],
+  "Nơi nhận đã được giữ lại. Nhập lại Bot Token một lần để chuyển sang đường gửi mới; không cần gửi lại mã xác nhận.": [
+    "Your confirmed recipient is retained. Enter the Bot Token once to switch to the new sender; no new confirmation code is needed.",
+    "Votre destinataire confirmé est conservé. Saisissez une fois le Bot Token pour passer au nouvel envoi ; aucun nouveau code n’est nécessaire."
+  ],
+  "Cập nhật kết nối và bật nhận đơn": [
+    "Update connection and enable alerts",
+    "Mettre à jour la connexion et activer les notifications"
   ]
 }
