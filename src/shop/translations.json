@@ -2558,5 +2558,37 @@
   "Kết nối bot và xác nhận Zalo nhận đơn một lần. Các đơn mới sẽ tự gửi sau khi bật.": [
     "Connect the bot and confirm your Zalo recipient once. New orders are sent automatically after enabling alerts.",
     "Connectez le bot et confirmez une fois le destinataire Zalo. Les nouvelles commandes sont envoyées automatiquement après activation."
+  ],
+  "Đã nhận mã từ {0}. Bấm bật để bắt đầu nhận đơn.": [
+    "Code received from {0}. Enable alerts to start receiving orders.",
+    "Code reçu de {0}. Activez les notifications pour recevoir les commandes."
+  ],
+  "Đang chờ tin nhắn của bạn. Giữ trang này mở và gửi mã mới hiển thị ở trên; không cần chờ bot trả lời.": [
+    "Waiting for your message. Keep this page open and send the new code above; no bot reply is needed.",
+    "En attente de votre message. Gardez cette page ouverte et envoyez le nouveau code ci-dessus ; aucune réponse du bot n’est nécessaire."
+  ],
+  "Đã dừng chờ tin nhắn.": [
+    "Stopped waiting for messages.",
+    "Attente des messages terminée."
+  ],
+  "Nhận mã mới": [
+    "Get a new code",
+    "Obtenir un nouveau code"
+  ],
+  "Chưa thấy mã trong thời gian chờ. Bấm “Nhận mã mới” rồi gửi mã mới cho bot.": [
+    "No code received within the waiting period. Select “Get a new code” and send it to the bot.",
+    "Aucun code reçu pendant le délai. Choisissez « Obtenir un nouveau code » et envoyez-le au bot."
+  ],
+  "Zalo không chấp nhận Bot Token. Hãy dán lại token mới nhất.": [
+    "Zalo rejected the Bot Token. Paste the latest token.",
+    "Zalo a refusé le Bot Token. Collez le dernier token."
+  ],
+  "Bot đã đạt hạn mức Zalo. Vui lòng kiểm tra hạn mức của bot rồi thử lại.": [
+    "The bot has reached its Zalo quota. Check its quota before trying again.",
+    "Le bot a atteint son quota Zalo. Vérifiez son quota avant de réessayer."
+  ],
+  "Bot đang có một kết nối nhận tin khác. Hãy đóng các trang thiết lập bot khác rồi thử lại.": [
+    "The bot has another message receiver connected. Close other bot setup pages and try again.",
+    "Le bot possède une autre connexion de réception. Fermez les autres pages de configuration et réessayez."
   ]
 }

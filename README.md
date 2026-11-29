@@ -174,7 +174,7 @@ Tắt cờ sẽ chuyển các route trở lại backend cũ, với giao diện c
 
 ### Thông báo đơn mới qua Zalo
 
-Admin → Cài đặt chat → Thông báo đơn hàng qua Zalo: nhập Bot Token và bấm Kết nối Zalo. Sau khi kiểm tra thành công, dùng tài khoản Zalo nhận đơn nhắn mã xác nhận riêng cho bot, rồi bấm **Đã gửi mã · Bật nhận đơn**. Nút này xác minh người nhận, lưu cấu hình ở trạng thái tắt, gửi tin kiểm tra và bật tự động khi Zalo chấp nhận. Nếu gửi thử/bật thất bại, kết nối đã lưu được giữ lại để thử bật mà không nhập token lại. Xác nhận người nhận một lần; không cần thao tác cho từng đơn.
+Admin → Cài đặt chat → Thông báo đơn hàng qua Zalo: nhập Bot Token và bấm Kết nối Zalo. Sau khi kiểm tra thành công, dùng tài khoản Zalo nhận đơn nhắn mã xác nhận riêng cho bot, giữ trang admin mở để tự nhận diện, rồi bấm **Bật nhận đơn qua Zalo** khi đã thấy tên nơi nhận. Nút này lưu cấu hình ở trạng thái tắt, gửi tin kiểm tra và bật tự động khi Zalo chấp nhận. Nếu gửi thử/bật thất bại, kết nối đã lưu được giữ lại để thử bật mà không nhập token lại. Xác nhận người nhận một lần; không cần thao tác cho từng đơn.
 
 Kết nối đã có token và người nhận được giữ nguyên (kể cả nhóm đã cấu hình); có thể bật hoặc tạm dừng bằng một nút. Đổi token cần xác nhận lại người nhận. Không tự suy ra người nhận từ số điện thoại hoặc chọn người nhắn bất kỳ. Thông tin khách hàng chỉ gửi tới cuộc trò chuyện đã xác nhận. Lịch sử và nút gửi lại từng đơn nằm trong mục thu gọn; không tự gửi lại đơn cũ.
 
@@ -183,3 +183,5 @@ API Vercel /api/admin/zalo-connect xác minh phiên admin/sub-admin qua backend 
 Nhận diện cần sự kiện có đúng mã, loại PRIVATE, người gửi không phải bot và thời điểm trong 10 phút. Việc lấy sự kiện chỉ chạy khi admin bấm xác nhận trong lúc thiết lập; không polling xử lý đơn hàng. Bot đang có webhook được giữ nguyên và bị chặn thiết lập để tránh làm hỏng kết nối khác. Giới hạn bốn lần đọc mỗi lượt xác nhận. Bot cần quyền gửi tin và hạn mức tin nhắn phù hợp.
 
 Tài liệu chính thức: https://bot.zapps.me/docs/apis/sendMessage/ ; https://bot.zapps.me/docs/apis/getUpdates/ .
+
+Khi token hợp lệ, trang admin chủ động chờ mã xác nhận trước lúc người dùng nhắn bot: mỗi lần đọc tối đa 5 giây, nghỉ 1 giây, tối đa 24 lượt hoặc khoảng 2 phút rồi dừng. Không lưu token trong trình duyệt; hủy chờ khi đổi bot, đóng thiết lập hoặc rời trang. Mã 408 từ Zalo nghĩa là chưa có sự kiện mới, được trả thành trạng thái pending (202), không phải lỗi kết nối. Lỗi thật chỉ trả mã/diễn giải an toàn, không phản chiếu description hoặc URL chứa token. Polling chỉ dùng trong thiết lập, không dùng để gửi đơn hàng.
