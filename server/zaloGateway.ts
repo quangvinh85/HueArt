@@ -5,7 +5,7 @@ import {readBoundedBytes} from './limits';
 import {PAYMENT_METHOD_LABELS} from '../src/shop/paymentTypes';
 
 type Config=VercelBackendConfig&{blobToken?:string;environment:'production'|'preview'};
-type Secret={iv:number[];bytes:number[]};
+type Secret={iv:string|number[];bytes:string|number[]};
 type Delivery={order_id:string;order_number:string;status:'sending'|'sent'|'failed';attempts:number;created_at:string;last_attempt_at:string;sent_at:string|null;last_error:string;payload?:Secret};
 type State={version:number;enabled:boolean;chatId:string;secret:Secret|null;connectionId:string;testedConnectionId?:string;testedAt?:number;lastTestAt?:number;enabledAt:number;deliveries:Delivery[]};
 type Operations=Pick<typeof import('@vercel/blob'),'get'|'put'>;
@@ -18,8 +18,9 @@ async function cryptKey(config:Config){
  if(!/^[0-9a-f]{64}$/.test(config.bridgeToken||''))throw new ApiError(503,'Chưa có khóa bảo mật thông báo Zalo.');
  return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode('hueart-vercel-zalo-v1:'+config.bridgeToken)),'AES-GCM',false,['encrypt','decrypt']);
 }
-async function seal(value:string,config:Config):Promise<Secret>{const iv=crypto.getRandomValues(new Uint8Array(12));return {iv:Array.from(iv),bytes:Array.from(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await cryptKey(config),new TextEncoder().encode(value))))};}
-async function open(secret:Secret,config:Config){return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(secret.iv)},await cryptKey(config),new Uint8Array(secret.bytes)));}
+const decode=(value:string|number[])=>typeof value==='string'?new Uint8Array(Buffer.from(value,'base64')):new Uint8Array(value);
+async function seal(value:string,config:Config):Promise<Secret>{const iv=crypto.getRandomValues(new Uint8Array(12));return {iv:Buffer.from(iv).toString('base64'),bytes:Buffer.from(await crypto.subtle.encrypt({name:'AES-GCM',iv},await cryptKey(config),new TextEncoder().encode(value))).toString('base64')};}
+async function open(secret:Secret,config:Config){return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(secret.iv)},await cryptKey(config),decode(secret.bytes)));}
 export async function zaloGateway(request:Request,config:Config,send:typeof fetch=fetch,operations:Operations={get,put}):Promise<Response|null>{
  const url=new URL(request.url),path=url.pathname,checkout=path==='/api/orders'&&request.method==='POST';
  if(!isZaloGatewayRoute(path)||path==='/api/orders'&&!checkout)return null;
@@ -38,6 +39,7 @@ export async function zaloGateway(request:Request,config:Config,send:typeof fetc
    const {state,etag}=await read();
    // Retain failures for manual recovery; old successful records no longer need customer data.
    state.deliveries=state.deliveries.filter(item=>item.status!=='sent'||Date.parse(item.created_at)>Date.now()-30*86400000);
+   while(state.deliveries.length>=100){const oldest=state.deliveries.findIndex(item=>item.status==='sent'&&Date.parse(item.created_at)<Date.now()-900000);if(oldest<0)break;state.deliveries.splice(oldest,1);}
    change(state);
    try{await operations.put(key,JSON.stringify(state),{token,access:'private',contentType:'application/json',addRandomSuffix:false,cacheControlMaxAge:60,...(etag?{ifMatch:etag}:{allowOverwrite:false})});return state;}
    catch(error){if(error instanceof BlobPreconditionFailedError||/already exists/i.test(error instanceof Error?error.message:''))continue;throw error;}
