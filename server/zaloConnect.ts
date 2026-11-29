@@ -21,7 +21,16 @@ export async function zaloConnect(request:Request,config:VercelBackendConfig,sen
    let response:Response;
    try{response=await send(`https://bot-api.zaloplatforms.com/bot${input.token}/${method}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(7000)});}catch{throw new SetupError(502,'Chưa kết nối được với Zalo. Vui lòng thử lại sau.');}
    let data:any;try{data=await response.json();}catch{throw new SetupError(502,'Zalo chưa trả lời hợp lệ. Vui lòng thử lại.');}
-   if(!response.ok||data?.ok!==true)throw new SetupError(502,method==='getUpdates'?'Chưa nhận được xác nhận từ Zalo. Hãy gửi lại mã cho bot rồi thử lại. Nếu bot đang kết nối ứng dụng khác, hãy dùng một bot riêng cho HueArt.':'Zalo chưa chấp nhận mã kết nối. Hãy kiểm tra và dán lại mã mới nhất.');
+   if(!response.ok||data?.ok!==true){
+    const providerCode=Number(data?.error_code)||response.status;
+    // Zalo documents 408 as an empty long-poll, not an invalid connection.
+    if(method==='getUpdates'&&providerCode===408)return null;
+    console.warn('Zalo setup provider failure',{method,status:response.status,providerCode});
+    if(providerCode===401)throw new SetupError(502,'Zalo không chấp nhận Bot Token. Hãy dán lại token mới nhất.');
+    if(providerCode===429)throw new SetupError(429,'Bot đã đạt hạn mức Zalo. Vui lòng kiểm tra hạn mức của bot rồi thử lại.');
+    if(providerCode===409)throw new SetupError(409,'Bot đang có một kết nối nhận tin khác. Hãy đóng các trang thiết lập bot khác rồi thử lại.');
+    throw new SetupError(502,`Zalo chưa xử lý được yêu cầu ${method} (mã ${providerCode}). Vui lòng thử lại sau.`);
+   }
    return data.result;
   };
   const bot=await call('getMe');
@@ -31,13 +40,14 @@ export async function zaloConnect(request:Request,config:VercelBackendConfig,sen
   if(input.kind==='GROUP'&&bot?.can_join_groups!==true)throw new SetupError(409,'Bot này chưa được Zalo cấp quyền tham gia nhóm. Chưa thể bật nhận đơn trong nhóm với bot này.');
   const webhook=await call('getWebhookInfo');
   if(webhook?.url)throw new SetupError(409,'Bot này đang kết nối với hệ thống khác. Hãy dùng một bot riêng cho HueArt; kết nối hiện có vẫn được giữ nguyên.');
-  for(let attempt=0;attempt<4;attempt++){
-   const event=await call('getUpdates',{timeout:'1'}),message=event?.message;
-   if(!message)break;
+  for(let attempt=0;attempt<(input.listen===true?1:4);attempt++){
+   const event=await call('getUpdates',{timeout:input.listen===true?'5':'1'}),message=event?.message;
+   if(!message)continue;
    const age=Date.now()-Number(message.date),id=message.chat?.id;
    if(event.event_name!=='message.text.received'||message.chat?.chat_type!==input.kind||message.from?.is_bot!==false||!Number.isFinite(age)||age< -60000||age>600000||typeof message.text!=='string'||!message.text.split(/\s+/).includes(input.code)||typeof id!=='string'||!id||id.length>150||!/^[a-zA-Z0-9_.:-]+$/.test(id))continue;
    return reply({chatId:id,kind:input.kind,name:input.kind==='GROUP'?'Nhóm Zalo đã xác nhận':String(message.from.display_name||'Tài khoản Zalo đã xác nhận').slice(0,100)});
   }
+  if(input.listen===true)return reply({pending:true},202);
   throw new SetupError(404,input.kind==='GROUP'?'Chưa thấy mã xác nhận từ nhóm. Trong nhóm, gõ @, chọn bot rồi gửi kèm mã đang hiển thị và bấm lại nút xác nhận.':'Chưa thấy mã xác nhận. Hãy nhắn riêng cho bot đúng mã đang hiển thị rồi bấm lại nút xác nhận.');
  }catch(error){
   if(error instanceof SetupError)return reply({error:error.message},error.status);

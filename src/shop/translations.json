@@ -2486,5 +2486,149 @@
   "Đã bật tự gửi đơn hàng mới qua Zalo.": [
     "Automatic Zalo notifications are enabled for new orders.",
     "Les notifications Zalo sont activées pour les nouvelles commandes."
+  ],
+  "Bot sẽ gửi đơn hàng mới vào cuộc trò chuyện với Zalo cá nhân của bạn.": [
+    "The bot sends new orders to its conversation with your personal Zalo account.",
+    "Le bot envoie les nouvelles commandes dans sa conversation avec votre compte Zalo personnel."
+  ],
+  "Tin nhắn gồm mã đơn, tên khách, số điện thoại, sản phẩm, số lượng, tổng tiền và thông tin giao hàng.": [
+    "Messages include the order number, customer name, phone, products, quantities, total and delivery details.",
+    "Les messages contiennent le numéro de commande, le nom du client, son téléphone, les produits, quantités, total et détails de livraison."
+  ],
+  "Kết nối Zalo": [
+    "Connect Zalo",
+    "Connecter Zalo"
+  ],
+  "Lấy Bot Token ở đâu?": [
+    "Where do I get a Bot Token?",
+    "Où obtenir le Bot Token ?"
+  ],
+  "Chỉ cần làm một lần: dùng Zalo nhận đơn, mở cuộc trò chuyện với bot và gửi mã dưới đây.": [
+    "One-time setup: open a conversation with the bot from the Zalo account that will receive orders and send this code.",
+    "Une seule fois : ouvrez une conversation avec le bot depuis le compte Zalo qui recevra les commandes et envoyez ce code."
+  ],
+  "Bạn có thể dùng Zalo số {0} đã cài đặt cho cửa hàng.": [
+    "You can use the shop’s configured Zalo number {0}.",
+    "Vous pouvez utiliser le numéro Zalo {0} configuré pour la boutique."
+  ],
+  "Tài khoản gửi mã sẽ nhận thông tin khách hàng trong đơn mới. Sau khi bật, bạn không cần gửi mã lại cho mỗi đơn.": [
+    "The account sending the code will receive customer details in new orders. Once enabled, you do not need to send a code for each order.",
+    "Le compte qui envoie le code recevra les informations clients des nouvelles commandes. Une fois activé, aucun nouveau code ne sera nécessaire pour chaque commande."
+  ],
+  "Đã gửi mã · Bật nhận đơn": [
+    "Code sent · Enable order alerts",
+    "Code envoyé · Activer les notifications"
+  ],
+  "Đổi Bot Token": [
+    "Change Bot Token",
+    "Changer le Bot Token"
+  ],
+  "Giữ kết nối hiện tại": [
+    "Keep current connection",
+    "Conserver la connexion actuelle"
+  ],
+  "Khách đặt hàng thành công → bot tự gửi chi tiết đơn tới nơi nhận đã lưu.": [
+    "Successful customer order → the bot automatically sends its details to the saved recipient.",
+    "Commande client confirmée → le bot envoie automatiquement ses détails au destinataire enregistré."
+  ],
+  "Kết nối đã lưu. Bấm bật để tự nhận các đơn hàng mới.": [
+    "Connection saved. Enable alerts to automatically receive new orders.",
+    "Connexion enregistrée. Activez les notifications pour recevoir les nouvelles commandes."
+  ],
+  "Bật nhận đơn qua Zalo": [
+    "Enable Zalo order alerts",
+    "Activer les notifications Zalo"
+  ],
+  "Đổi kết nối Zalo": [
+    "Change Zalo connection",
+    "Changer la connexion Zalo"
+  ],
+  "Lịch sử gửi và kiểm tra kết nối": [
+    "Delivery history and connection test",
+    "Historique des envois et test de connexion"
+  ],
+  "Đã gửi tin thử tới nơi nhận đã lưu.": [
+    "Test message sent to the saved recipient.",
+    "Message de test envoyé au destinataire enregistré."
+  ],
+  "Đã bật thông báo. Từ nay, mỗi đơn hàng mới sẽ tự gửi tới Zalo đã kết nối.": [
+    "Alerts enabled. Each new order will automatically be sent to the connected Zalo account.",
+    "Notifications activées. Chaque nouvelle commande sera envoyée automatiquement au compte Zalo connecté."
+  ],
+  "Kết nối bot và xác nhận Zalo nhận đơn một lần. Các đơn mới sẽ tự gửi sau khi bật.": [
+    "Connect the bot and confirm your Zalo recipient once. New orders are sent automatically after enabling alerts.",
+    "Connectez le bot et confirmez une fois le destinataire Zalo. Les nouvelles commandes sont envoyées automatiquement après activation."
+  ],
+  "Đã nhận mã từ {0}. Bấm bật để bắt đầu nhận đơn.": [
+    "Code received from {0}. Enable alerts to start receiving orders.",
+    "Code reçu de {0}. Activez les notifications pour recevoir les commandes."
+  ],
+  "Đang chờ tin nhắn của bạn. Giữ trang này mở và gửi mã mới hiển thị ở trên; không cần chờ bot trả lời.": [
+    "Waiting for your message. Keep this page open and send the new code above; no bot reply is needed.",
+    "En attente de votre message. Gardez cette page ouverte et envoyez le nouveau code ci-dessus ; aucune réponse du bot n’est nécessaire."
+  ],
+  "Đã dừng chờ tin nhắn.": [
+    "Stopped waiting for messages.",
+    "Attente des messages terminée."
+  ],
+  "Nhận mã mới": [
+    "Get a new code",
+    "Obtenir un nouveau code"
+  ],
+  "Chưa thấy mã trong thời gian chờ. Bấm “Nhận mã mới” rồi gửi mã mới cho bot.": [
+    "No code received within the waiting period. Select “Get a new code” and send it to the bot.",
+    "Aucun code reçu pendant le délai. Choisissez « Obtenir un nouveau code » et envoyez-le au bot."
+  ],
+  "Zalo không chấp nhận Bot Token. Hãy dán lại token mới nhất.": [
+    "Zalo rejected the Bot Token. Paste the latest token.",
+    "Zalo a refusé le Bot Token. Collez le dernier token."
+  ],
+  "Bot đã đạt hạn mức Zalo. Vui lòng kiểm tra hạn mức của bot rồi thử lại.": [
+    "The bot has reached its Zalo quota. Check its quota before trying again.",
+    "Le bot a atteint son quota Zalo. Vérifiez son quota avant de réessayer."
+  ],
+  "Bot đang có một kết nối nhận tin khác. Hãy đóng các trang thiết lập bot khác rồi thử lại.": [
+    "The bot has another message receiver connected. Close other bot setup pages and try again.",
+    "Le bot possède une autre connexion de réception. Fermez les autres pages de configuration et réessayez."
+  ],
+  "Đã xác nhận nơi nhận · Cần cập nhật đường gửi": [
+    "Recipient confirmed · Update the sender connection",
+    "Destinataire confirmé · Mettre à jour la connexion d’envoi"
+  ],
+  "Nơi nhận đã được giữ lại. Nhập lại Bot Token một lần để chuyển sang đường gửi mới; không cần gửi lại mã xác nhận.": [
+    "Your confirmed recipient is retained. Enter the Bot Token once to switch to the new sender; no new confirmation code is needed.",
+    "Votre destinataire confirmé est conservé. Saisissez une fois le Bot Token pour passer au nouvel envoi ; aucun nouveau code n’est nécessaire."
+  ],
+  "Cập nhật kết nối và bật nhận đơn": [
+    "Update connection and enable alerts",
+    "Mettre à jour la connexion et activer les notifications"
+  ],
+  "Sau khi bật, website tự gửi đơn mà không cần giữ trang admin mở hoặc tài khoản Zalo đang online.": [
+    "Once enabled, the website sends orders without keeping admin open or requiring the Zalo account to be online.",
+    "Après activation, le site envoie les commandes sans garder l’administration ouverte ni exiger un compte Zalo en ligne."
+  ],
+  "Tài khoản dùng để xác nhận": [
+    "Account used for confirmation",
+    "Compte utilisé pour la confirmation"
+  ],
+  "Dùng Zalo số {0} nhắn mã riêng cho bot. Số điện thoại là nhãn bạn chọn; Zalo xác nhận bằng cuộc trò chuyện.": [
+    "Use Zalo number {0} to message the code privately to the bot. The phone number is your chosen label; Zalo confirms the conversation.",
+    "Utilisez le numéro Zalo {0} pour envoyer le code en privé au bot. Le numéro est votre libellé ; Zalo confirme la conversation."
+  ],
+  "Thêm Zalo nhận đơn": [
+    "Add a Zalo recipient",
+    "Ajouter un destinataire Zalo"
+  ],
+  "Thêm Zalo này nhận đơn": [
+    "Add this Zalo recipient",
+    "Ajouter ce destinataire Zalo"
+  ],
+  "Đã thêm tài khoản nhận đơn. Đơn mới sẽ gửi tới cả hai Zalo đã xác nhận.": [
+    "Recipient added. New orders will be sent to both confirmed Zalo accounts.",
+    "Destinataire ajouté. Les nouvelles commandes seront envoyées aux deux comptes Zalo confirmés."
+  ],
+  "Zalo đã xác nhận": [
+    "Confirmed Zalo account",
+    "Compte Zalo confirmé"
   ]
 }

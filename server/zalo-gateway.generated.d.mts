@@ -1,0 +1,1 @@
+export {zaloGateway} from './zaloGateway';

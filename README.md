@@ -172,16 +172,32 @@ Hạn mức trong ứng dụng không phải giới hạn hóa đơn Vercel: dun
 
 Tắt cờ sẽ chuyển các route trở lại backend cũ, với giao diện cũ đã được giữ nguyên; banner trong Blob không bị xóa. Sao lưu gồm manifest và các file JPG trong namespace tương ứng. Khi chuyển dịch vụ sau này cần chuyển cả manifest/ảnh và thay lớp đọc/ghi Blob; backend Sites và dữ liệu tác phẩm/đơn hàng không bị ảnh hưởng.
 
-### Thiết lập nhận đơn vào nhóm Zalo
+### Thông báo đơn mới qua Zalo
 
-Admin → Cài đặt chat → Thông báo đơn hàng qua Zalo có ba bước: kết nối bot, xác nhận nơi nhận bằng mã dùng một lần trên giao diện, rồi lưu/gửi thử và bật tự động. Nhóm cần được trưởng nhóm mời bot vào và gửi tin @bot kèm mã xác nhận. Không cần tìm ID nhóm thủ công. Chỉ bật sau khi nhận tin thử đúng nơi; đổi kết nối sẽ tạm tắt gửi tự động cho đến khi kiểm tra lại. Các đơn cũ không tự gửi hàng loạt.
+Admin → Cài đặt chat → Thông báo đơn hàng qua Zalo: nhập Bot Token và bấm Kết nối Zalo. Sau khi kiểm tra thành công, dùng tài khoản Zalo nhận đơn nhắn mã xác nhận riêng cho bot, giữ trang admin mở để tự nhận diện, rồi bấm **Bật nhận đơn qua Zalo** khi đã thấy tên nơi nhận. Nút này lưu cấu hình ở trạng thái tắt, gửi tin kiểm tra và bật tự động khi Zalo chấp nhận. Nếu gửi thử/bật thất bại, kết nối đã lưu được giữ lại để thử bật mà không nhập token lại. Xác nhận người nhận một lần; không cần thao tác cho từng đơn.
 
-Zalo vẫn công bố nhóm Bot ở giai đoạn Beta. Bước kiểm tra dùng `getMe.can_join_groups` thực tế; bot chưa có quyền sẽ được báo rõ, không giả nhận tin cá nhân thành nhóm. Nếu bot chưa có quyền, có thể dùng tài khoản cá nhân; không tự đăng ký gói OA/GMF trả phí. Link mời nhóm không thay thế quyền của bot hoặc mã xác nhận.
+Kết nối đã có token và người nhận được giữ nguyên (kể cả nhóm đã cấu hình); có thể bật hoặc tạm dừng bằng một nút. Đổi token cần xác nhận lại người nhận. Không tự suy ra người nhận từ số điện thoại hoặc chọn người nhắn bất kỳ. Thông tin khách hàng chỉ gửi tới cuộc trò chuyện đã xác nhận. Lịch sử và nút gửi lại từng đơn nằm trong mục thu gọn; không tự gửi lại đơn cũ.
 
-API Vercel `/api/admin/zalo-connect` chỉ hỗ trợ kiểm tra/nhận diện nơi nhận, xác minh phiên admin/sub-admin qua backend Sites trước khi gọi Zalo. Mã kết nối chỉ được gửi tới máy chủ HueArt và API Zalo chính thức, không ghi log hoặc lưu thêm ở Vercel/Blob. Backend Sites tiếp tục mã hóa/lưu cấu hình và gửi thông báo từ đơn hàng như trước; không migration dữ liệu.
+API Vercel /api/admin/zalo-connect xác minh phiên admin/sub-admin qua backend Sites trước khi gọi Zalo. Token không được ghi log hoặc lưu thêm ở Vercel/Blob. Backend Sites tiếp tục mã hóa/lưu cấu hình, giữ dữ liệu cũ và gửi chi tiết đơn hàng mới bằng hàng đợi hiện có. Không migration dữ liệu hoặc đăng ký dịch vụ trả phí.
 
-Nhận diện cần sự kiện có đúng mã, đúng loại GROUP/PRIVATE, người gửi không phải bot và thời điểm trong 10 phút. Việc lấy sự kiện chỉ chạy khi admin bấm xác nhận trong lúc thiết lập; không dùng polling để xử lý đơn hàng. Bot đang có webhook của hệ thống khác sẽ bị chặn thiết lập để bảo toàn kết nối đó; không tự xóa webhook. Gửi tối đa bốn lần đọc sự kiện mỗi lượt xác nhận.
+Nhận diện cần sự kiện có đúng mã, loại PRIVATE, người gửi không phải bot và thời điểm trong 10 phút. Việc lấy sự kiện chỉ chạy khi admin bấm xác nhận trong lúc thiết lập; không polling xử lý đơn hàng. Bot đang có webhook được giữ nguyên và bị chặn thiết lập để tránh làm hỏng kết nối khác. Giới hạn bốn lần đọc mỗi lượt xác nhận. Bot cần quyền gửi tin và hạn mức tin nhắn phù hợp.
 
-Nhóm nhận được thông tin cá nhân của khách theo mẫu thông báo hiện có. Chỉ cấu hình nhóm nội bộ được phép xử lý đơn. Không nhập Bot Token vào chat, Git hoặc biến VITE_. Bot phải có quyền gửi và hạn mức tin phù hợp; dùng hạn mức hiện có, không tự nâng cấp dịch vụ.
+Tài liệu chính thức: https://bot.zapps.me/docs/apis/sendMessage/ ; https://bot.zapps.me/docs/apis/getUpdates/ .
 
-Tài liệu chính thức: https://bot.zapps.me/docs/build-bot-interaction-with-group/ ; https://bot.zapps.me/docs/apis/getMe/ ; https://bot.zapps.me/docs/apis/getUpdates/ .
+Khi token hợp lệ, trang admin chủ động chờ mã xác nhận trước lúc người dùng nhắn bot: mỗi lần đọc tối đa 5 giây, nghỉ 1 giây, tối đa 24 lượt hoặc khoảng 2 phút rồi dừng. Không lưu token trong trình duyệt; hủy chờ khi đổi bot, đóng thiết lập hoặc rời trang. Mã 408 từ Zalo nghĩa là chưa có sự kiện mới, được trả thành trạng thái pending (202), không phải lỗi kết nối. Lỗi thật chỉ trả mã/diễn giải an toàn, không phản chiếu description hoặc URL chứa token. Polling chỉ dùng trong thiết lập, không dùng để gửi đơn hàng.
+
+### Gửi Zalo trực tiếp trên Vercel
+
+Vercel chặn riêng /api/admin/zalo-notifications và checkout /api/orders qua zaloGateway. Phiên admin/sub-admin vẫn được xác minh với backend Sites. Gửi thử và gửi thông báo dùng API Zalo trực tiếp từ Vercel với timeout 12 giây; không proxy qua đường gửi Sites đang lỗi. Không chuyển ảnh, tài khoản hay đơn hàng khỏi D1/R2 cũ.
+
+Nếu chỉ có kết nối Sites cũ, UI giữ chatId đã xác nhận và yêu cầu nhập lại token một lần (API cũ không xuất token). Token mới và nội dung tin chưa gửi được mã hóa AES-GCM bằng khóa dẫn xuất riêng từ bridge token, lưu trong Blob private hiện có. Không tạo dịch vụ hoặc tài khoản mới. Mỗi môi trường có một file hueart-zalo/preview/notifications.json hoặc hueart-zalo/production/notifications.json; Preview không sửa cấu hình gửi của Production. Sau khi promote Production phải cập nhật kết nối ở môi trường Production.
+
+Bật gửi cần tin thử thành công cho đúng connectionId và đường gửi Sites đã tắt để tránh trùng. Không tự thay đổi cấu hình Sites. Checkout vẫn xác nhận/lưu ở Sites trước; receipt hợp lệ, đơn mới tạo sau lúc bật, trong 15 phút mới được xét gửi. Đơn cũ không tự phát lại. Lấy nhãn sản phẩm từ catalogue; số tiền dùng receipt backend, không tin giá phía trình duyệt. Một tin tóm tắt tối đa 2000 ký tự gồm tối đa 6 lựa chọn và link admin để xem đầy đủ.
+
+Ghi trạng thái sending bằng ETag/CAS trước khi gọi Zalo. Checkout trùng/concurrent không tự gửi thêm; lỗi gửi không làm thất bại hoặc xóa đơn. Lỗi mạng có thể đã được Zalo nhận, nên chỉ retry từng đơn do admin bấm sau khi kiểm tra. Tin thành công xóa payload khách hàng khỏi Blob; lịch sử thành công giữ 30 ngày, lịch sử UI 30 dòng mới nhất; tối đa 100 bản ghi chưa dọn, báo lỗi an toàn nếu đầy. Token, chatId và thông tin khách không được ghi log. Kho Blob không đọc được thì checkout vẫn đi qua backend cũ; cần xem đơn trong admin để đối chiếu các lần không có bản ghi thông báo. Giao dịch gửi bên ngoài không hỗ trợ exactly-once: mất phản hồi hoặc tiến trình dừng sau gửi cần admin đối chiếu.
+
+### Hai tài khoản Zalo nhận đơn
+
+Danh sách tối đa 2 cuộc trò chuyện đã xác nhận, giữ tương thích chatId cũ. HUEART_ZALO_RECIPIENT_PHONES là danh sách nhãn số điện thoại chỉ đọc ở server và trả cho admin đã xác thực; không đặt trong biến VITE_ hoặc bundle công khai. Số điện thoại là nhãn do admin chọn, không phải số được Zalo xác minh qua API. Từng tài khoản dùng mã ngẫu nhiên trong chat riêng để ghép nối. Bot Token đã lưu được giải mã server-side trong endpoint connect để thêm nơi nhận mà không yêu cầu nhập lại token.
+
+Thêm nơi nhận sẽ gửi thử tới tài khoản mới trước khi lưu; nếu thất bại, nơi nhận cũ và trạng thái đang bật vẫn được giữ. Đơn mới gửi tới cả hai, ghi kết quả riêng sau từng tài khoản. Retry bỏ qua tài khoản đã nhận thành công. Giới hạn 2 tài khoản, mỗi tin theo hạn mức Zalo hiện có; không tự nâng cấp gói. Website không kiểm tra trạng thái online của tài khoản nhận; không cần giữ trang admin mở sau khi bật.
