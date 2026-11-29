@@ -92,7 +92,7 @@ Vercel Production và Preview cần biến build **`NODEJS_HELPERS=0`** để No
 
 ## Phí cộng tác viên gửi ảnh
 
-Popup **Gửi tác phẩm** công bố mức phí tổng **20% doanh thu bán ảnh**: **10% cho quỹ Hội Nhiếp ảnh**, **10% chi phí quản trị**; tác giả nhận **80%**. Người gửi phải tích xác nhận điều kiện này, riêng với xác nhận quyền sử dụng ảnh. API kiểm tra phiên bản điều kiện và lưu tỷ lệ cố định cùng thời điểm đồng ý do máy chủ tạo; không tin tỷ lệ do client gửi.
+Popup **Gửi tác phẩm** công bố **tác giả nhận 70% doanh thu, phí quản lý website 30%**, phiên bản `2026-11-29-v3`. Bỏ phân bổ 10% cho quỹ và 10% quản trị trong điều kiện mới. Người gửi xác nhận riêng với quyền gửi ảnh; API cố định tỷ lệ từ server, không tin tỷ lệ hoặc thời điểm do client gửi. Hồ sơ cũ giữ nguyên tỷ lệ đã chấp nhận.
 
 Trong hồ sơ **Tác phẩm gửi đến**, admin xem được tỷ lệ và thời điểm xác nhận. Hồ sơ cũ không bị tự đánh dấu đã đồng ý; ảnh admin tải trực tiếp có nguồn `admin` và không đi qua chương trình phí cộng tác viên. Phần này công bố/lưu thỏa thuận, không tự chuyển tiền hay chi trả doanh thu.
 
@@ -201,3 +201,13 @@ Ghi trạng thái sending bằng ETag/CAS trước khi gọi Zalo. Checkout trù
 Danh sách tối đa 2 cuộc trò chuyện đã xác nhận, giữ tương thích chatId cũ. HUEART_ZALO_RECIPIENT_PHONES là danh sách nhãn số điện thoại chỉ đọc ở server và trả cho admin đã xác thực; không đặt trong biến VITE_ hoặc bundle công khai. Số điện thoại là nhãn do admin chọn, không phải số được Zalo xác minh qua API. Từng tài khoản dùng mã ngẫu nhiên trong chat riêng để ghép nối. Bot Token đã lưu được giải mã server-side trong endpoint connect để thêm nơi nhận mà không yêu cầu nhập lại token.
 
 Thêm nơi nhận sẽ gửi thử tới tài khoản mới trước khi lưu; nếu thất bại, nơi nhận cũ và trạng thái đang bật vẫn được giữ. Đơn mới gửi tới cả hai, ghi kết quả riêng sau từng tài khoản. Retry bỏ qua tài khoản đã nhận thành công. Giới hạn 2 tài khoản, mỗi tin theo hạn mức Zalo hiện có; không tự nâng cấp gói. Website không kiểm tra trạng thái online của tài khoản nhận; không cần giữ trang admin mở sau khi bật.
+
+### Ghi nhận điều kiện mới trên backend cũ
+
+Vercel revenueGateway xác thực đồng ý phiên bản v3 rồi chuyển ảnh nguyên vẹn tới backend Sites hiện có. Worker Sites đang triển khai vẫn dùng giao thức v2, nên gateway chỉ đổi trường phiên bản giao thức khi chuyển tiếp (`HUEART_BACKEND_REVENUE_VERSION`, mặc định 2026-11-07-v2). Snapshot v2 trong D1 của những lần gửi qua adapter là dữ liệu vận chuyển cũ, **không phải bản ghi tài chính có thẩm quyền** cho điều kiện mới. Không dùng snapshot đó để đối soát/chi trả hồ sơ mới.
+
+Bản ghi có thẩm quyền cho hồ sơ v3 là receipt 70/30, phiên bản và thời điểm đồng ý do server tạo, lưu bất biến trong Blob private hiện có theo reference và hash submissionKey. Không lưu ảnh hoặc thông tin liên hệ vào receipt. Namespace gắn với backendUrl, dùng chung cho Preview/Production vì hai môi trường gửi tới cùng D1; khi chuyển backend sẽ có namespace riêng. Không tạo tài khoản, dịch vụ trả phí, đổi ảnh hay sửa các snapshot lịch sử.
+
+Lần đầu tiếp nhận phiên bản mới ghi mốc kích hoạt trước khi upload; bản ghi tỷ lệ được xác nhận sau khi backend đã lưu ảnh thành công. Nếu lưu receipt lỗi, UI báo chưa hoàn tất và giữ biểu mẫu để gửi lại cùng submissionKey. Các yêu cầu lặp giữ timestamp receipt đầu tiên. Admin Vercel đối chiếu receipt khi đọc/duyệt; hồ sơ mới sau mốc kích hoạt thiếu receipt bị chặn duyệt để tránh dùng nhầm tỷ lệ v2. Trạng thái cũ trước mốc kích hoạt giữ nguyên. Admin nên quản lý hồ sơ mới qua tên miền Vercel chính, vì giao diện Sites trực tiếp chưa đọc các receipt này.
+
+Sao lưu/chuyển dữ liệu phải gồm D1/R2 và namespace hueart-consents tương ứng. Khi nâng cấp Worker Sites lên chính sách v3 cần đặt HUEART_BACKEND_REVENUE_VERSION=2026-11-29-v3 và nhập các receipt có thẩm quyền trước khi dùng riêng D1 để đối soát. Đây là lưu xác nhận thỏa thuận, không tự chuyển tiền hoặc tính hoa hồng thanh toán.

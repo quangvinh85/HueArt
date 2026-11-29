@@ -1,6 +1,7 @@
 node_modules/
 server/banner-gateway.generated.mjs
 server/zalo-gateway.generated.mjs
+server/revenue-gateway.generated.mjs
 build/
 dist/
 coverage/

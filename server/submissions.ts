@@ -42,7 +42,7 @@ export async function submissions(request: Request, env: any, rateKey?: string, 
     if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(key) || title.length < 2 || authorName.length < 2 || invalidPhone) throw new ApiError(400,adminUpload?'Vui lòng nhập tên tác phẩm và tác giả hợp lệ.':'Vui lòng nhập tên tác phẩm, tên tác giả và số điện thoại hợp lệ.');
     if (authorEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(authorEmail)) throw new ApiError(400, 'Email không hợp lệ.');
     if (!['imperial-echoes','perfume-river','living-traditions','poetic-monochrome'].includes(collection) || data.rightsConfirmed !== true) throw new ApiError(400, 'Vui lòng chọn bộ sưu tập và xác nhận quyền gửi tác phẩm.');
-    if(!adminUpload&&data.revenueTermsAccepted!==true)throw new ApiError(400,'Vui lòng đọc và đồng ý mức phí cộng tác 20% trước khi gửi tác phẩm.');
+    if(!adminUpload&&data.revenueTermsAccepted!==true)throw new ApiError(400,'Vui lòng đồng ý tác giả nhận 70% và phí quản lý 30% trước khi gửi.');
     if(!adminUpload&&data.revenueTermsVersion!==REVENUE_POLICY.version)throw new ApiError(409,'Điều kiện cộng tác đã thay đổi. Vui lòng tải lại biểu mẫu để đọc và xác nhận.');
     const pricesCents=data.pricesCents===undefined?{}:validateArtworkPrices(data.pricesCents);
     const revenueTerms=adminUpload?{}:{...REVENUE_POLICY,acceptedAt:new Date().toISOString()};

@@ -38,7 +38,9 @@ export default async function handler(req:IncomingMessage & {body?:unknown},res:
       :null;
     const zaloRoute=publicUrl.pathname==='/api/orders'&&incoming.method==='POST'||publicUrl.pathname.startsWith('/api/admin/zalo-notifications');
     const notificationResponse=zaloRoute?await (await import('../server/zalo-gateway.generated.mjs')).zaloGateway(incoming,{...backendConfig,blobToken:process.env.BLOB_READ_WRITE_TOKEN,environment:process.env.VERCEL_ENV==='production'?'production':'preview',suggestedPhones:(process.env.HUEART_ZALO_RECIPIENT_PHONES||'').split(',').map(phone=>phone.trim())}):null;
-    const result=bannerResponse||notificationResponse||await zaloConnect(incoming,backendConfig)||await proxyApi(incoming,backendConfig);
+    const revenueRoute=publicUrl.pathname==='/api/submissions'&&incoming.method==='POST'||/^\/api\/admin\/submissions(?:\/[0-9a-f-]{36})?$/.test(publicUrl.pathname);
+    const revenueResponse=revenueRoute?await (await import('../server/revenue-gateway.generated.mjs')).revenueGateway(incoming,{...backendConfig,blobToken:process.env.BLOB_READ_WRITE_TOKEN,environment:process.env.VERCEL_ENV==='production'?'production':'preview',backendRevenueVersion:process.env.HUEART_BACKEND_REVENUE_VERSION}):null;
+    const result=bannerResponse||notificationResponse||revenueResponse||await zaloConnect(incoming,backendConfig)||await proxyApi(incoming,backendConfig);
     res.statusCode=result.status;
     result.headers.forEach((value,key)=>{if(key.toLowerCase()!=='set-cookie')res.setHeader(key,value);});
     const cookies=result.headers.getSetCookie();if(cookies.length)res.setHeader('Set-Cookie',cookies);
