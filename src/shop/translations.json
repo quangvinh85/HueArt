@@ -2602,5 +2602,33 @@
   "Cập nhật kết nối và bật nhận đơn": [
     "Update connection and enable alerts",
     "Mettre à jour la connexion et activer les notifications"
+  ],
+  "Sau khi bật, website tự gửi đơn mà không cần giữ trang admin mở hoặc tài khoản Zalo đang online.": [
+    "Once enabled, the website sends orders without keeping admin open or requiring the Zalo account to be online.",
+    "Après activation, le site envoie les commandes sans garder l’administration ouverte ni exiger un compte Zalo en ligne."
+  ],
+  "Tài khoản dùng để xác nhận": [
+    "Account used for confirmation",
+    "Compte utilisé pour la confirmation"
+  ],
+  "Dùng Zalo số {0} nhắn mã riêng cho bot. Số điện thoại là nhãn bạn chọn; Zalo xác nhận bằng cuộc trò chuyện.": [
+    "Use Zalo number {0} to message the code privately to the bot. The phone number is your chosen label; Zalo confirms the conversation.",
+    "Utilisez le numéro Zalo {0} pour envoyer le code en privé au bot. Le numéro est votre libellé ; Zalo confirme la conversation."
+  ],
+  "Thêm Zalo nhận đơn": [
+    "Add a Zalo recipient",
+    "Ajouter un destinataire Zalo"
+  ],
+  "Thêm Zalo này nhận đơn": [
+    "Add this Zalo recipient",
+    "Ajouter ce destinataire Zalo"
+  ],
+  "Đã thêm tài khoản nhận đơn. Đơn mới sẽ gửi tới cả hai Zalo đã xác nhận.": [
+    "Recipient added. New orders will be sent to both confirmed Zalo accounts.",
+    "Destinataire ajouté. Les nouvelles commandes seront envoyées aux deux comptes Zalo confirmés."
+  ],
+  "Zalo đã xác nhận": [
+    "Confirmed Zalo account",
+    "Compte Zalo confirmé"
   ]
 }

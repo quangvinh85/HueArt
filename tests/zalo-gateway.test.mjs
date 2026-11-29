@@ -7,7 +7,7 @@ const config={backendUrl:'https://legacy.example',serviceToken:'fixture-service'
 const body={checkoutKey:'12345678-1234-4234-8234-123456789012',customer:{name:'Khách thử',phone:'0901234567',address:'Huế',email:'',note:'Giao buổi sáng'},items:[{artworkId:'fixture-art',optionId:'high-resolution',quantity:1}],paymentMethod:'contact'};
 function fixture(){
  const files=new Map(),calls=[];let etag=0;
- const state={admin:true,temporary:false,legacyEnabled:false,failSend:false,failCheckout:false,conflict:false,blobDown:false,sendCount:0,createdAt:()=>new Date().toISOString()};
+ const state={admin:true,temporary:false,legacyEnabled:false,failSend:false,failChat:'',failCheckout:false,conflict:false,blobDown:false,sendCount:0,createdAt:()=>new Date().toISOString()};
  const operations={
   async get(name,options){assert.equal(options.access,'private');assert.equal(options.useCache,false);assert.equal(options.headers['Accept-Encoding'],'identity');if(state.blobDown)throw new Error('Fixture store down');const value=files.get(name);return value?{statusCode:200,blob:{etag:value.etag},stream:new ReadableStream({start(c){c.enqueue(Buffer.from(value.text));c.close();}})}:null;},
   async put(name,text,options){assert.equal(options.access,'private');const old=files.get(name);if(state.conflict){state.conflict=false;throw new BlobPreconditionFailedError();}if(old&&options.ifMatch!==old.etag||!old&&options.ifMatch)throw new BlobPreconditionFailedError();files.set(name,{text,etag:'etag-'+(++etag)});return {};}
@@ -17,8 +17,10 @@ function fixture(){
   if(target.hostname==='bot-api.zaloplatforms.com'){
    assert.equal(init.redirect,'error');assert.ok(init.signal);const method=target.pathname.split('/').at(-1);
    if(method==='getMe')return Response.json({ok:true,result:{account_name:'Bot fixture'}});
+   if(method==='getWebhookInfo')return Response.json({ok:true,result:{url:''}});
+   if(method==='getUpdates')return Response.json({ok:true,result:{event_name:'message.text.received',message:{date:Date.now(),from:{is_bot:false,display_name:'Second owner'},chat:{id:'second-chat',chat_type:'PRIVATE'},text:'HUEART-ABCDEF123456'}}});
    assert.equal(method,'sendMessage');state.sendCount++;if(state.failSend)throw new Error('Network failure '+url);
-   const message=JSON.parse(init.body);assert.equal(message.chat_id,'confirmed-chat');assert.ok(message.text.length<=2000);
+   const message=JSON.parse(init.body);assert.ok(['confirmed-chat','second-chat'].includes(message.chat_id));assert.ok(message.text.length<=2000);if(state.failChat===message.chat_id)throw new Error('Fixture receiver offline failure');
    return Response.json({ok:true,result:{message_id:'fixture-message'}});
   }
   assert.equal(target.origin,config.backendUrl);assert.equal(init.headers.get('Authorization'),'Bearer '+config.bridgeToken);
@@ -97,4 +99,29 @@ test('failed checkout, historical receipts and disabled settings never send a ne
 test('preview and production state are isolated and storage failure leaves checkout available',async()=>{
  const f=fixture();await f.enable();assert.ok(f.files.has(key));assert.ok(!f.files.has('hueart-zalo/production/notifications.json'));
  f.state.blobDown=true;assert.equal(await f.request('/api/orders','POST',body),null);
+});
+
+test('stored token can discover a second account without exposing credentials to the browser',async()=>{
+ const f=fixture();await f.enable();const verified=await f.request('/api/admin/zalo-notifications/connect','POST',{action:'verify'});assert.equal(verified.status,200);assert.equal((await verified.text()).includes(token),false);
+ const found=await f.request('/api/admin/zalo-notifications/connect','POST',{action:'discover',code:'HUEART-ABCDEF123456',listen:true});assert.equal(found.status,200);assert.equal((await found.json()).chatId,'second-chat');
+});
+
+test('adding a tested second recipient keeps first recipient and active notification state',async()=>{
+ const f=fixture();await f.enable();const result=await f.patch({version:2,enabled:false,chatId:'second-chat',phone:'0901234568',name:'Second owner',recipientMode:'add'});assert.equal(result.status,200);
+ const settings=await result.json();assert.equal(settings.enabled,true);assert.deepEqual(settings.recipients.map(item=>item.chatId),['confirmed-chat','second-chat']);
+ const before=f.state.sendCount;await f.request('/api/orders','POST',body);assert.equal(f.state.sendCount,before+2);
+ assert.ok(f.savedState().deliveries[0].targets.every(target=>target.status==='sent'));
+});
+
+test('partial delivery failure retries only the failed recipient, not the successful account',async()=>{
+ const f=fixture();await f.enable();await f.patch({version:2,enabled:false,chatId:'second-chat',recipientMode:'add'});f.state.failChat='second-chat';
+ await f.request('/api/orders','POST',body);let row=f.savedState().deliveries[0];assert.equal(row.status,'failed');assert.deepEqual(row.targets.map(target=>target.status),['sent','failed']);
+ const before=f.state.sendCount;f.state.failChat='';assert.equal((await f.request('/api/admin/zalo-notifications/DHT-20261129-1234ABCD/retry','POST')).status,200);assert.equal(f.state.sendCount,before+1);
+ row=f.savedState().deliveries[0];assert.equal(row.status,'sent');assert.equal(row.payload,undefined);
+});
+
+test('duplicate accounts and failed new-recipient tests never replace or pause the first recipient',async()=>{
+ const f=fixture();await f.enable();assert.equal((await f.patch({version:2,enabled:false,chatId:'confirmed-chat',recipientMode:'add'})).status,409);
+ f.state.failChat='second-chat';assert.equal((await f.patch({version:2,enabled:false,chatId:'second-chat',recipientMode:'add'})).status,502);
+ assert.equal(f.savedState().enabled,true);assert.equal(f.savedState().recipients.length,1);
 });

@@ -37,7 +37,7 @@ export default async function handler(req:IncomingMessage & {body?:unknown},res:
       ?await (await import('../server/banner-gateway.generated.mjs')).bannerGateway(incoming,{...backendConfig,blobToken:process.env.BLOB_READ_WRITE_TOKEN,prefix:process.env.VERCEL_ENV==='production'?'hueart-banners/production/':'hueart-banners/preview/'})
       :null;
     const zaloRoute=publicUrl.pathname==='/api/orders'&&incoming.method==='POST'||publicUrl.pathname.startsWith('/api/admin/zalo-notifications');
-    const notificationResponse=zaloRoute?await (await import('../server/zalo-gateway.generated.mjs')).zaloGateway(incoming,{...backendConfig,blobToken:process.env.BLOB_READ_WRITE_TOKEN,environment:process.env.VERCEL_ENV==='production'?'production':'preview'}):null;
+    const notificationResponse=zaloRoute?await (await import('../server/zalo-gateway.generated.mjs')).zaloGateway(incoming,{...backendConfig,blobToken:process.env.BLOB_READ_WRITE_TOKEN,environment:process.env.VERCEL_ENV==='production'?'production':'preview',suggestedPhones:(process.env.HUEART_ZALO_RECIPIENT_PHONES||'').split(',').map(phone=>phone.trim())}):null;
     const result=bannerResponse||notificationResponse||await zaloConnect(incoming,backendConfig)||await proxyApi(incoming,backendConfig);
     res.statusCode=result.status;
     result.headers.forEach((value,key)=>{if(key.toLowerCase()!=='set-cookie')res.setHeader(key,value);});
