@@ -30,7 +30,7 @@ export async function zaloGateway(request:Request,config:Config,send:typeof fetc
   const blob=await operations.get(key,{token,access:'private',useCache:false,headers:{'Accept-Encoding':'identity'}});
   if(!blob)return {state:empty(),etag:null as string|null};
   if(blob.statusCode!==200||!blob.stream||!blob.blob.etag)throw new Error('State unavailable');
-  const state=JSON.parse(new TextDecoder().decode(await readBoundedBytes(new Request(url,{method:'POST',body:blob.stream,duplex:'half'} as RequestInit),512000))) as State;
+  const state=JSON.parse(new TextDecoder().decode(await readBoundedBytes(new Request(url,{method:'POST',body:blob.stream,duplex:'half'} as RequestInit),1048576))) as State;
   if(!Number.isInteger(state.version)||!Array.isArray(state.deliveries))throw new Error('Invalid state');
   return {state,etag:blob.blob.etag};
  }
@@ -41,7 +41,8 @@ export async function zaloGateway(request:Request,config:Config,send:typeof fetc
    state.deliveries=state.deliveries.filter(item=>item.status!=='sent'||Date.parse(item.created_at)>Date.now()-30*86400000);
    while(state.deliveries.length>=100){const oldest=state.deliveries.findIndex(item=>item.status==='sent'&&Date.parse(item.created_at)<Date.now()-900000);if(oldest<0)break;state.deliveries.splice(oldest,1);}
    change(state);
-   try{await operations.put(key,JSON.stringify(state),{token,access:'private',contentType:'application/json',addRandomSuffix:false,cacheControlMaxAge:60,...(etag?{ifMatch:etag}:{allowOverwrite:false})});return state;}
+   const serialized=JSON.stringify(state);if(new TextEncoder().encode(serialized).length>1048576)throw new ApiError(503,'Lịch sử thông báo đã đầy. Vui lòng kiểm tra các tin gửi lỗi.');
+   try{await operations.put(key,serialized,{token,access:'private',contentType:'application/json',addRandomSuffix:false,cacheControlMaxAge:60,...(etag?{ifMatch:etag}:{allowOverwrite:false})});return state;}
    catch(error){if(error instanceof BlobPreconditionFailedError||/already exists/i.test(error instanceof Error?error.message:''))continue;throw error;}
   }
   throw new ApiError(409,'Cài đặt vừa thay đổi. Vui lòng cập nhật trạng thái rồi thử lại.');
