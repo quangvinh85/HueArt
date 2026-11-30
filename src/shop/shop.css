@@ -19,7 +19,7 @@
 .shop-header nav a:hover { color:var(--gold); }
 .shop-cart-button { display:flex; align-items:center; gap:10px; border:1px solid #343638; border-radius:5px; padding:10px 14px; background:#151719; white-space:nowrap; }
 .shop-cart-button b { display:grid; place-items:center; min-width:22px; height:22px; padding-inline:4px; border-radius:50%; background:var(--gold); color:#16120b; font-size:11px; }
-.shop-hero { position:relative; isolation:isolate; min-height:560px; display:flex; align-items:center; overflow:hidden; }
+.shop-hero { position:relative; isolation:isolate; width:100%; max-width:1600px; margin-inline:auto; min-height:560px; display:flex; align-items:center; overflow:hidden; }
 .shop-hero > .shop-hero-image { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 48%; }
 .shop-hero::after { content:none; }
 .shop-hero-content { padding-block:72px; text-shadow:0 2px 4px #000,0 0 14px #000a; }
