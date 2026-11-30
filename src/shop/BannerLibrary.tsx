@@ -42,7 +42,7 @@ export default function BannerLibrary({selected,onSelect,disabled,onBusyChange}:
   }catch(e){setError(e instanceof Error?e.message:'Không lưu được ảnh nền.');}finally{setBusy(false);}
  }
  return <div className="banner-library"><h2>Thư viện ảnh nền cửa hàng</h2>
-  <p className="admin-note">Ảnh nền riêng, không đưa vào danh mục tác phẩm bán. Chọn JPG / PNG / WebP tối đa 10 MB, ít nhất 1600 × 900 px; khuyến nghị 1920 × 1080 px. Ảnh được cắt 16:9 thành 1600 × 900 px, tối đa 2 MB khi lưu. Giữ tối đa 5 banner, ưu tiên ảnh mới nhất và giữ ảnh đang dùng. Ảnh cũ hơn tự xóa khi tải ảnh mới. Máy chủ nén ảnh còn tối đa 500 KB.</p>
+  <p className="admin-note">Ảnh nền riêng, không đưa vào danh mục tác phẩm bán. Kích thước banner chuẩn: 1600 × 900 px (16:9). Chọn JPG / PNG / WebP tối đa 10 MB. Ảnh lớn hơn có thể căn chỉnh và cắt về đúng 1600 × 900 px; ảnh sau khi cắt tối đa 2 MB. Giữ tối đa 5 banner, ưu tiên ảnh mới nhất và giữ ảnh đang dùng. Ảnh cũ hơn tự xóa khi tải ảnh mới. Máy chủ nén ảnh còn tối đa 500 KB.</p>
   <p className="admin-note">Banner đã lưu là ảnh công khai, kể cả khi chưa chọn làm ảnh nền. Chỉ tải ảnh bạn muốn công bố.</p>
   {error&&<p role="alert" className="shop-order-error">{error}</p>}
   <label>Upload ảnh nền mới<input type="file" accept="image/jpeg,image/png,image/webp" disabled={locked} onChange={e=>{void choose(e.target.files?.[0]);e.target.value='';}}/></label>
@@ -50,7 +50,7 @@ export default function BannerLibrary({selected,onSelect,disabled,onBusyChange}:
   {bitmap&&<div className="banner-crop"><h3>Cắt và căn chỉnh ảnh</h3>
    <label>Tên banner<input maxLength={100} value={name} disabled={locked} onChange={e=>setName(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault();}}/></label>
    <canvas ref={canvas} width={1600} height={900} hidden/>
-   <div className="banner-view-options"><button type="button" aria-pressed={!mobile} onClick={()=>setMobile(false)}>Máy tính · 16:9</button><button type="button" aria-pressed={mobile} onClick={()=>setMobile(true)}>Điện thoại · vùng giữa ảnh</button></div>
+   <div className="banner-view-options"><button type="button" aria-pressed={!mobile} onClick={()=>setMobile(false)}>Máy tính · 1600 × 900 px</button><button type="button" aria-pressed={mobile} onClick={()=>setMobile(true)}>Điện thoại · vùng giữa ảnh</button></div>
    <div className={'banner-live-preview'+(mobile?' is-mobile':'')} style={{backgroundImage:preview?`url(${preview})`:undefined}}><div><small>Góc nhìn từ xứ Huế</small><strong>NHIẾP ẢNH NGHỆ THUẬT HUẾ</strong><span>Mang một tác phẩm nghệ thuật về với bạn</span></div></div>
    <p className="admin-note">Giữ chủ thể quan trọng ở giữa để hiển thị tốt trên điện thoại. Chữ trong khung chỉ dùng minh họa.</p>
    <label>Phóng to · {zoom.toFixed(2)}×<input type="range" min="1" max="3" step=".01" value={zoom} disabled={locked} onChange={e=>setZoom(Number(e.target.value))}/></label>
