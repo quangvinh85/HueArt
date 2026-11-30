@@ -40,7 +40,9 @@ export default async function handler(req:IncomingMessage & {body?:unknown},res:
     const notificationResponse=zaloRoute?await (await import('../server/zalo-gateway.generated.mjs')).zaloGateway(incoming,{...backendConfig,blobToken:process.env.BLOB_READ_WRITE_TOKEN,environment:process.env.VERCEL_ENV==='production'?'production':'preview',suggestedPhones:(process.env.HUEART_ZALO_RECIPIENT_PHONES||'').split(',').map(phone=>phone.trim())}):null;
     const revenueRoute=publicUrl.pathname==='/api/submissions'&&incoming.method==='POST'||/^\/api\/admin\/submissions(?:\/[0-9a-f-]{36})?$/.test(publicUrl.pathname);
     const revenueResponse=revenueRoute?await (await import('../server/revenue-gateway.generated.mjs')).revenueGateway(incoming,{...backendConfig,blobToken:process.env.BLOB_READ_WRITE_TOKEN,environment:process.env.VERCEL_ENV==='production'?'production':'preview',backendRevenueVersion:process.env.HUEART_BACKEND_REVENUE_VERSION}):null;
-    const result=bannerResponse||notificationResponse||revenueResponse||await zaloConnect(incoming,backendConfig)||await proxyApi(incoming,backendConfig);
+    const pricingRoute=/^\/api\/admin\/library-prices\/submission-[0-9a-f-]{36}$/.test(publicUrl.pathname);
+    const pricingResponse=pricingRoute?await (await import('../server/library-pricing-gateway.generated.mjs')).libraryPricingGateway(incoming,{...backendConfig,blobToken:process.env.BLOB_READ_WRITE_TOKEN}):null;
+    const result=bannerResponse||notificationResponse||revenueResponse||pricingResponse||await zaloConnect(incoming,backendConfig)||await proxyApi(incoming,backendConfig);
     res.statusCode=result.status;
     result.headers.forEach((value,key)=>{if(key.toLowerCase()!=='set-cookie')res.setHeader(key,value);});
     const cookies=result.headers.getSetCookie();if(cookies.length)res.setHeader('Set-Cookie',cookies);
