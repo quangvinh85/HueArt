@@ -5,6 +5,8 @@ import {strict as assert} from 'node:assert';
 import {LanguageProvider} from '../src/context/LanguageContext';
 import {ARTWORKS} from '../src/data/artworks';
 import Shop from '../src/shop/Shop';
+import SubmissionModal from '../src/shop/SubmissionModal';
+import AdminUploadModal from '../src/shop/AdminUploadModal';
 import {SALE_OPTIONS} from '../src/shop/catalog';
 import {translateText} from '../src/shop/language';
 import translations from '../src/shop/translations.json';
@@ -38,3 +40,9 @@ language='vi';assert.match(renderToStaticMarkup(<LanguageProvider><Price cents={
 assert.match(renderToStaticMarkup(<LanguageProvider><Price cents={500} rate={30000}/></LanguageProvider>),/150.000 VND/);
 
 assert.doesNotMatch(render(null).match(/<section class="shop-hero">.*?<\/section>/)?.[0]||'',/VND/);
+
+for(const component of [<SubmissionModal onClose={()=>{}}/>,<AdminUploadModal onClose={()=>{}} onUploaded={()=>{}}/>]){
+ const html=renderToStaticMarkup(<LanguageProvider>{component}</LanguageProvider>);
+ const defaults=[...html.matchAll(/<input[^>]*type="number"[^>]*value="([^"]*)"/g)].map(match=>match[1]);
+ assert.deepEqual(defaults,['100','50','30'],'public and admin uploads start with the requested USD defaults');
+}

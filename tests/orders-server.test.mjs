@@ -728,7 +728,7 @@ test('admin and sub-admin upload reusable banners separately from artworks and p
  const f=await subAdminFixture();
  const changed=await f.request('/api/admin-auth/change-password',{method:'POST',headers:f.headers,body:{password:TEST_PASSWORD,newPassword:'new-banner-test-password'}});
  const staff={...ownerIdentity,Cookie:sessionCookie(changed)};
- const rgba=new Uint8Array(1600*900*4).fill(128),image=jpeg.encode({width:1600,height:900,data:rgba},70).data;
+ const rgba=new Uint8Array(1600*500*4).fill(128),image=jpeg.encode({width:1600,height:500,data:rgba},70).data;
  const upload=async(headers,bytes=image)=>{const form=new FormData();form.append('name','Banner mùa thu');form.append('image',new File([bytes],'banner.jpg',{type:'image/jpeg'}));return worker.fetch(new Request(origin+'/api/admin/homepage-banners',{method:'POST',headers:{Origin:origin,...headers},body:form}),f.env);};
  assert.equal((await upload({})).status,401);
  assert.equal((await upload(staff,previewJpeg)).status,400,'dimensions enforced on server');
@@ -750,7 +750,7 @@ test('admin and sub-admin upload reusable banners separately from artworks and p
  assert.equal((await f.request('/api/homepage-banners/'+crypto.randomUUID())).status,404);
 });
 test('banner validation rejects corrupt JPEGs and releases quota when the library is full',async()=>{
- const f=fixture(),rgba=new Uint8Array(1600*900*4),bytes=jpeg.encode({width:1600,height:900,data:rgba},70).data;
+ const f=fixture(),rgba=new Uint8Array(1600*500*4),bytes=jpeg.encode({width:1600,height:500,data:rgba},70).data;
  const upload=async(image)=>{const form=new FormData();form.append('name','Test banner');form.append('image',new File([image],'banner.jpg',{type:'image/jpeg'}));return worker.fetch(new Request(origin+'/api/admin/homepage-banners',{method:'POST',headers:{Origin:origin,...owner},body:form}),f.env);};
  assert.equal((await upload(bytes.subarray(0,100))).status,400);
  assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS n FROM media_upload_reservations').get().n,0);

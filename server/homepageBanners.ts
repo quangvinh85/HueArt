@@ -21,7 +21,7 @@ export async function homepageBanners(request:Request,env:any,rateKey:string){
   if(!request.headers.get('Content-Type')?.startsWith('multipart/form-data'))throw new ApiError(415,'Vui lòng tải ảnh qua biểu mẫu.');
   const {name,full,thumb}=await prepareBanner(request);
   const id=crypto.randomUUID(),key=prefix+id,objectKey='homepage-banners/'+id;
-  const banner={id,name:name.trim(),imageUrl:'/api/homepage-banners/'+id,thumbnailUrl:'/api/homepage-banners/'+id+'?size=thumb',width:1600,height:900,createdAt:new Date().toISOString(),ready:false};
+  const banner={id,name:name.trim(),imageUrl:'/api/homepage-banners/'+id,thumbnailUrl:'/api/homepage-banners/'+id+'?size=thumb',width:1600,height:500,createdAt:new Date().toISOString(),ready:false};
   await reserveMedia(env,'banner-'+id,full.length+thumb.length);
   try{
    const slot=await env.DB.prepare("INSERT INTO shop_settings (key,value_json,version,updated_at) SELECT ?,?,1,? WHERE (SELECT COUNT(*) FROM shop_settings WHERE key LIKE 'homepage_banner:%')<50").bind(key,JSON.stringify(banner),banner.createdAt).run();

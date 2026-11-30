@@ -2,6 +2,7 @@ import ImageUploadField from './ImageUploadField';
 import {useUploadImage} from './useUploadImage';
 import Price from './Price';
 import {SALE_OPTIONS,type SaleOptionId} from './catalog';
+import {newArtworkPriceDraft} from './newArtworkPrices';
 import {requestApi} from './ordersApi';
 import type {PaymentSettings} from './paymentTypes';
 import {REVENUE_POLICY} from './revenueTerms';
@@ -33,7 +34,7 @@ export default function SubmissionModal({
     story: '',
     collection: 'imperial-echoes'
   });
-  const [priceUSD,setPriceUSD]=useState<Record<SaleOptionId,string>>({'copyright':'10','high-resolution':'5','framed-print':'7'});
+  const [priceUSD,setPriceUSD]=useState<Record<SaleOptionId,string>>(newArtworkPriceDraft);
   const [exchangeRate,setExchangeRate]=useState<number|null>(null);
   const [rateError,setRateError]=useState(false);
   const [rateReload,setRateReload]=useState(0);
