@@ -316,6 +316,41 @@ test('admin photo library lists every public artwork, paginates and rejects anon
  assert.equal((await f.request('/api/admin/catalog?state=invalid',{headers:owner})).status,400);
 });
 
+test('admin and sub-admin can price originals, another author submission and admin uploads through one catalogue endpoint',async()=>{
+ const f=await subAdminFixture(),base='/api/admin/catalog/';
+ const changed=await f.request('/api/admin-auth/change-password',{method:'POST',headers:f.headers,body:{password:TEST_PASSWORD,newPassword:'native-pricing-test-password'}});
+ assert.equal(changed.status,200);const staff={...ownerIdentity,Cookie:sessionCookie(changed)};
+ const prices={copyright:10000,'high-resolution':5000,'framed-print':3000};
+ assert.equal((await f.request('/api/admin/catalog',{headers:staff})).data.canEditAllPrices,true);
+ const oldOrder=await f.request('/api/orders',{method:'POST',body:f.payload()});assert.equal(oldOrder.status,201);
+ const original=(await f.request(base+artId,{headers:owner})).data;
+ assert.equal((await f.request(base+artId)).status,401);
+ assert.equal((await f.request(base+artId,{method:'PATCH',headers:staff,sameOrigin:false,body:{action:'prices',version:original.version,pricesCents:prices}})).status,403);
+ assert.equal((await f.request(base+artId,{method:'PATCH',headers:staff,body:{action:'prices',version:original.version,pricesCents:{...prices,copyright:0}}})).status,400);
+ const saved=await f.request(base+artId,{method:'PATCH',headers:staff,body:{action:'prices',version:original.version,pricesCents:prices}});
+ assert.equal(saved.status,200);assert.deepEqual(saved.data.pricesCents,prices);
+ assert.equal((await f.request(base+artId,{method:'PATCH',headers:owner,body:{action:'prices',version:original.version,pricesCents:prices}})).status,409);
+ const entry=(await f.request('/api/admin/catalog?q='+artId,{headers:staff})).data.items[0];
+ assert.equal((await f.request(base+artId,{method:'PATCH',headers:owner,body:{...entry.artwork,action:'save',hidden:entry.hidden,version:entry.version}})).status,200);
+ const visible=(await f.request('/api/catalog')).data.artworks.find(item=>item.id===artId);assert.deepEqual(visible.pricesCents,prices);assert.equal(visible.basePriceUSD,50);
+ assert.equal((await f.request('/api/orders',{method:'POST',body:f.payload()})).data.subtotalCents,5000);
+ assert.equal((await f.request('/api/admin/orders?q='+oldOrder.data.orderNumber,{headers:staff})).data.orders[0].subtotalCents,oldOrder.data.subtotalCents);
+ const uploaded=await uploadAdmin(f,{submissionKey:crypto.randomUUID(),title:'Ảnh admin khác tải lên',authorName:'Tác giả khác',collection:'imperial-echoes',rightsConfirmed:true,publish:true});
+ assert.equal(uploaded.status,201);const adminId=(await uploaded.json()).artworkId;
+ const form=uploadForm({submissionKey:crypto.randomUUID(),title:'Ảnh cộng tác của tác giả khác',authorName:'Tác giả khác nữa',authorPhone:'0901234567',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3'});
+ const sent=await worker.fetch(new Request(origin+'/api/submissions',{method:'POST',headers:{Origin:origin},body:form}),f.env);assert.equal(sent.status,201);
+ const contributor=(await f.request('/api/admin/submissions',{headers:owner})).data.submissions[0];
+ assert.equal((await f.request('/api/admin/submissions/'+contributor.id,{method:'PATCH',headers:owner,body:{version:contributor.version,status:'accepted',adminNote:'Giữ nguyên ghi chú'}})).status,200);
+ for(const id of [adminId,'submission-'+contributor.id]){
+  const latest=(await f.request(base+id,{headers:staff})).data;
+  const update=await f.request(base+id,{method:'PATCH',headers:staff,body:{action:'prices',version:latest.version,pricesCents:prices}});
+  assert.equal(update.status,200);assert.deepEqual(update.data.pricesCents,prices);
+  assert.deepEqual((await f.request('/api/catalog')).data.artworks.find(item=>item.id===id).pricesCents,prices);
+  assert.equal((await f.request('/api/orders',{method:'POST',body:f.payload({items:[{artworkId:id,optionId:'high-resolution',quantity:1}]})})).data.subtotalCents,5000);
+ }
+ const after=(await f.request('/api/admin/submissions',{headers:owner})).data.submissions.find(item=>item.id===contributor.id);assert.equal(after.adminNote,'Giữ nguyên ghi chú');assert.equal(after.status,'accepted');assert.deepEqual(after.pricesCents,prices);
+});
+
 test('catalogue edits, visibility, trash and restore preserve order snapshots and reject stale updates',async()=>{
  const f=fixture();
  await f.request('/api/orders',{method:'POST',body:f.payload()});

@@ -1,5 +1,13 @@
 # HueArt — NHIẾP ẢNH NGHỆ THUẬT HUẾ
 
+## Pending backend update: all-library pricing
+
+The `codex/all-library-pricing-backend` branch prepares admin/sub-admin pricing for every catalogue source. The Worker advertises `canEditAllPrices` and serves versioned prices at `GET /api/admin/catalog/:id`; `PATCH` with `action: "prices"` validates integer cents and updates the original's existing catalogue override or the accepted submission's existing pricing row. Checkout reads the same saved prices; historical order snapshots stay unchanged. Metadata edits preserve original-artwork price overrides.
+
+This requires publishing the updated Worker to the existing D1/R2 backend. A Vercel deployment alone does not install it. The currently connected Sites account returns `Sites project not found`, and the owner confirmed access is unavailable. Keep this branch as a draft until backend access is restored or an explicit migration plan has been approved. The frontend only enables all-library controls when the backend advertises support; the old contributor-only path stays compatible otherwise.
+
+When restoring Worker deployment, preserve the existing identity, bindings and authentication settings. Reconcile the authoritative 70/30 consent receipts described below, and align `HUEART_BACKEND_REVENUE_VERSION` with the deployed submission protocol before sending new uploads. Do not create an empty replacement Site or present a frontend-only price overlay as authoritative checkout pricing.
+
 Cửa hàng ảnh Việt / Anh / Pháp, đặt hàng trực tiếp, gửi tác phẩm và trang quản lý `/admin`. Mỗi ảnh có ba lựa chọn: file + thỏa thuận chuyển quyền tác giả, file lớn và bản in 40 × 60 cm có khung (vận chuyển báo riêng). Giá mặc định lần lượt là 10 / 5 / 7 USD; tác phẩm cộng tác dùng giá riêng do tác giả đề xuất và admin chốt khi duyệt.
 
 ## Deploy từ GitHub lên Vercel
