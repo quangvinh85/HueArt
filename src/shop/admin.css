@@ -80,7 +80,7 @@
 .admin-photo-open > span:last-child { min-width:0; }
 .admin-photo-open strong { display:block; font-size:14px; overflow-wrap:anywhere; }
 .admin-photo-open small { display:block; color:#9ca7b5; font-size:11px; margin-top:4px; }
-.admin-photo-actions { display:flex; gap:8px; justify-content:space-between; align-items:center; margin-top:14px; }
+.admin-photo-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; margin-top:14px; }
 .admin-photo-actions .shop-secondary { font-size:11px; padding:7px 10px; }
 .admin-photo-placeholder { display:grid; place-items:center; background:#242a34; color:#9ca7b5; }
 .admin-catalog-preview { height:300px; display:flex; align-items:center; justify-content:center; background:#090c11; }

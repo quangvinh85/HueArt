@@ -1,4 +1,12 @@
 {
+  "Chỉnh giá": ["Edit prices", "Modifier les prix"],
+  "Chỉnh giá bán": ["Edit sale prices", "Modifier les prix de vente"],
+  "Lưu giá bán": ["Save prices", "Enregistrer les prix"],
+  "Đã lưu giá bán.": ["Prices saved.", "Prix enregistrés."],
+  "Tải lại giá": ["Reload prices", "Recharger les prix"],
+  "Giá mới áp dụng trên cửa hàng và đơn đặt mới. Đơn đã đặt giữ nguyên giá cũ.": ["New prices apply to the storefront and new orders. Existing orders keep their original prices.", "Les nouveaux prix s’appliquent à la boutique et aux nouvelles commandes. Les commandes existantes conservent leurs prix d’origine."],
+  "Không tìm thấy tác phẩm đã duyệt trong hồ sơ gửi đến. Vui lòng làm mới thư viện.": ["This approved artwork could not be found in the submissions. Please refresh the library.", "Cette œuvre approuvée est introuvable dans les soumissions. Veuillez actualiser la bibliothèque."],
+  "Không lưu được giá bán. Vui lòng tải lại giá rồi thử lại.": ["Prices could not be saved. Reload the prices and try again.", "Impossible d’enregistrer les prix. Rechargez les prix et réessayez."],
   "1 file · Giao qua email": [
     "1 file · Email delivery",
     "1 fichier · Envoi par e-mail"

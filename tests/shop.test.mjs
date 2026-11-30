@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {bannerCrop} from '../src/shop/bannerCrop.ts';
+import {parseArtworkPriceDraft} from '../src/shop/artworkPriceDraft.ts';
+
+test('library price edits convert decimal USD to exact cents and reject invalid money',()=>{
+ const draft={copyright:'29.99','high-resolution':'12.34','framed-print':'10000'};
+ assert.deepEqual(parseArtworkPriceDraft(draft),{copyright:2999,'high-resolution':1234,'framed-print':1000000});
+ assert.equal(parseArtworkPriceDraft({...draft,'high-resolution':'.01'})['high-resolution'],1);
+ for(const value of ['', '0','-1','0.001','1.999','10000.01','NaN','Infinity','1e2','abc']){
+  assert.equal(parseArtworkPriceDraft({...draft,copyright:value}),null,value);
+ }
+});
 test('banner cropping fills 16:9 without stretching and clamps zoom and focal points',()=>{
  for(const [width,height] of [[1920,1080],[1600,2400],[4000,900]])for(const zoom of [1,2,3])for(const x of [0,.5,1])for(const y of [0,.5,1]){
   const crop=bannerCrop(width,height,zoom,x,y);
