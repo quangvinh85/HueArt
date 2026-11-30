@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {bannerCrop} from '../src/shop/bannerCrop.ts';
 import {parseArtworkPriceDraft} from '../src/shop/artworkPriceDraft.ts';
+import {newArtworkPriceDraft} from '../src/shop/newArtworkPrices.ts';
+
+test('new artwork uploads default to 100, 50 and 30 USD without changing historical fallback prices',()=>{
+ assert.deepEqual(parseArtworkPriceDraft(newArtworkPriceDraft()),{copyright:10000,'high-resolution':5000,'framed-print':3000});
+});
 
 test('library price edits convert decimal USD to exact cents and reject invalid money',()=>{
  const draft={copyright:'29.99','high-resolution':'12.34','framed-print':'10000'};
@@ -11,13 +16,13 @@ test('library price edits convert decimal USD to exact cents and reject invalid 
   assert.equal(parseArtworkPriceDraft({...draft,copyright:value}),null,value);
  }
 });
-test('banner cropping fills 16:9 without stretching and clamps zoom and focal points',()=>{
+test('banner cropping fills 16:5 without stretching and clamps zoom and focal points',()=>{
  for(const [width,height] of [[1920,1080],[1600,2400],[4000,900]])for(const zoom of [1,2,3])for(const x of [0,.5,1])for(const y of [0,.5,1]){
   const crop=bannerCrop(width,height,zoom,x,y);
-  assert.ok(Math.abs(crop.width/crop.height-16/9)<.0001);
+  assert.ok(Math.abs(crop.width/crop.height-16/5)<.0001);
   assert.ok(crop.x>=0&&crop.y>=0&&crop.x+crop.width<=width+.001&&crop.y+crop.height<=height+.001);
  }
- assert.deepEqual(bannerCrop(1920,1080,1,.5,.5),{x:0,y:0,width:1920,height:1080});
+ assert.deepEqual(bannerCrop(1600,500,1,.5,.5),{x:0,y:0,width:1600,height:500});
  assert.deepEqual(bannerCrop(1920,1080,10,-1,2),bannerCrop(1920,1080,3,0,1));
 });
 import { SALE_OPTIONS, addItem, cartTotal, itemTotal, orderText, restoreCart } from '../src/shop/catalog.ts';

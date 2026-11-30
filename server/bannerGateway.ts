@@ -78,7 +78,7 @@ export async function bannerGateway(request:Request,config:Config,send:typeof fe
    const bytes=image.full.length+image.thumb.length;
    if(state.banners.reduce((sum,item)=>sum+item.bytes,0)+bytes>128*1048576)throw new ApiError(400,'Thư viện banner đã đạt hạn mức dung lượng.');
    const id=crypto.randomUUID(),imageKey=config.prefix+id+'.jpg',thumbKey=config.prefix+id+'-thumb.jpg';
-   const banner:Entry={id,name:image.name,imageUrl:'/api/homepage-banners/'+id,thumbnailUrl:'/api/homepage-banners/'+id+'?size=thumb',width:1600,height:900,createdAt:new Date().toISOString(),fingerprint,bytes,creator:actor};
+   const banner:Entry={id,name:image.name,imageUrl:'/api/homepage-banners/'+id,thumbnailUrl:'/api/homepage-banners/'+id+'?size=thumb',width:1600,height:500,createdAt:new Date().toISOString(),fingerprint,bytes,creator:actor};
    const retained=[banner,...state.banners].slice(0,5),active=state.banners.find(item=>item.id===state.settings?.backgroundBannerId);
    if(active&&!retained.some(item=>item.id===active.id))retained[4]=active;
    const removed=state.banners.filter(item=>!retained.some(keep=>keep.id===item.id));

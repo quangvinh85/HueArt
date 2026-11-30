@@ -7,7 +7,7 @@ const origin='https://shop.example',prefix='hueart-banners/preview/',manifest=pr
 const config={backendUrl:'https://legacy.example',serviceToken:'fixture-service',bridgeToken:'cd'.repeat(32),blobToken:'fixture-private-token',prefix};
 const cookie=role=>'__Host-hueart_admin='+({admin:'ab',staff:'cd',temporary:'ef'}[role]||'aa').repeat(32);
 const oldSettings={version:7,eyebrow:{vi:'Giới thiệu cũ',en:'Old title',fr:'Ancien titre'},tagline:{vi:'Mô tả cũ',en:'Old text',fr:'Ancien texte'},backgroundArtworkId:'legacy-art'};
-const image=jpeg.encode({width:1600,height:900,data:new Uint8Array(1600*900*4).fill(128)},70).data;
+const image=jpeg.encode({width:1600,height:500,data:new Uint8Array(1600*500*4).fill(128)},70).data;
 function fixture(){
  const files=new Map(),calls=[];let revision=0;const faults={conflict:false,lostResponse:false,sourceDown:false,initialReaders:null};
  const operations={
@@ -60,6 +60,9 @@ test('all banner writes require a valid old admin/sub-admin session and same-ori
 });
 test('admin uploads, sub-admin reuses and saves banners without changing legacy data',async()=>{
  const f=fixture(),response=await f.upload();assert.equal(response.status,201);const banner=await response.json();
+ assert.equal(banner.width,1600);assert.equal(banner.height,500);
+ const full=jpeg.decode(f.files.get(prefix+banner.id+'.jpg').bytes),thumb=jpeg.decode(f.files.get(prefix+banner.id+'-thumb.jpg').bytes);
+ assert.deepEqual([full.width,full.height,thumb.width,thumb.height],[1600,500,320,100]);
  assert.equal('creator' in banner,false);assert.equal('fingerprint' in banner,false);assert.equal('bytes' in banner,false);
  assert.equal((await(await f.request('/api/admin/homepage-banners',{role:'staff'})).json()).banners.length,1);
  assert.equal((await(await f.request('/api/homepage-settings')).json()).backgroundBannerId,'','upload is draft only');
