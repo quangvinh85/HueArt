@@ -10,3 +10,4 @@ execFileSync(process.execPath,['tests/banner-gateway.test.mjs'],{stdio:'inherit'
 execFileSync(process.execPath,['tests/zalo-connect.test.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['tests/zalo-gateway.test.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['tests/revenue-gateway.test.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['tests/library-pricing-gateway.test.mjs'],{stdio:'inherit'});

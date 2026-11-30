@@ -1,5 +1,15 @@
 # HueArt — NHIẾP ẢNH NGHỆ THUẬT HUẾ
 
+## Chỉnh giá ảnh admin tải lên qua Vercel
+
+`server/libraryPricingGateway.ts` xử lý `/api/admin/library-prices/submission-:uuid` cho ảnh có `source=admin` được backend xác nhận. Cả admin và sub-admin dùng session cũ, cần cùng Origin và đã đổi mật khẩu tạm. Tác phẩm contributor giữ đường lưu hiện có; ảnh gốc tĩnh vẫn cần cập nhật Worker như bản chuẩn bị ở PR #16.
+
+Giá được PATCH trực tiếp vào `artwork_submissions.admin_pricing_json` trên backend cũ, nên catalogue và checkout đọc cùng giá; không phủ giá riêng ở frontend, đổi ảnh, tạo bản sao tác phẩm hay sửa đơn cũ. Bootstrap chỉ dùng CAS phiên bản 1 và ghi chú khởi tạo cố định `Thêm trực tiếp từ thư viện admin`, đúng hợp đồng upload cũ. Không thử đoán phiên bản tiếp theo hoặc ghi đè ghi chú chưa biết. Sau mỗi phản hồi đã xác nhận, phiên bản được lưu trong Blob private hiện có tại `hueart-library-pricing/<hash-backend-url>/<uuid>.json`, dùng chung cho các deployment kết nối cùng database. Vì vậy chỉnh giá trên Preview cũng sửa dữ liệu thật nếu dùng cùng backend.
+
+Intent được lưu trước khi gửi và có nonce riêng cho từng request; chỉ chủ intent được gửi đúng một lần. Bản ghi dùng CAS/strong ETag. Biên nhận HMAC có hiệu lực 7 ngày chỉ sửa đồng bộ phiên bản đã được backend xác nhận, không gửi lại PATCH, không thay cho xác thực admin và không hạ phiên bản. Trình duyệt giữ riêng từng biên nhận theo ảnh/phiên bản/lần lưu để tránh mất biên nhận giữa các tab. Sao lưu cần gồm namespace Blob này và backend hiện có.
+
+Nếu backend mất phản hồi hoặc bản ghi đã bị chỉnh ngoài đường lưu này, hệ thống dừng ghi thay vì suy luận thành công từ giá trùng hoặc đoán phiên bản. Khôi phục trường hợp đó cần đối chiếu bản ghi backend có thẩm quyền. Ảnh admin mới tải lên và ảnh chưa từng được sửa qua đường khác không cần khôi phục quyền triển khai Sites để dùng tính năng này.
+
 Cửa hàng ảnh Việt / Anh / Pháp, đặt hàng trực tiếp, gửi tác phẩm và trang quản lý `/admin`. Mỗi ảnh có ba lựa chọn: file + thỏa thuận chuyển quyền tác giả, file lớn và bản in 40 × 60 cm có khung (vận chuyển báo riêng). Giá mặc định lần lượt là 10 / 5 / 7 USD; tác phẩm cộng tác dùng giá riêng do tác giả đề xuất và admin chốt khi duyệt.
 
 ## Deploy từ GitHub lên Vercel
