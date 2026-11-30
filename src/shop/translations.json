@@ -1,4 +1,6 @@
 {
+  "Tìm ảnh theo tên, tác giả hoặc địa điểm": ["Search photos by title, photographer or location", "Rechercher par titre, photographe ou lieu"],
+  "Tìm ảnh, tác giả, địa điểm…": ["Photo, photographer, location…", "Photo, photographe, lieu…"],
   "Biên nhận lưu giá không hợp lệ hoặc đã hết hạn.": ["The price-save receipt is invalid or has expired.", "Le reçu d’enregistrement des prix est invalide ou a expiré."],
   "Biên nhận lưu giá không hợp lệ.": ["The price-save receipt is invalid.", "Le reçu d’enregistrement des prix est invalide."],
   "Chưa lưu được phiên bản giá an toàn. Vui lòng tải lại và thử lại.": ["The price revision could not be saved safely. Please reload and try again.", "Impossible d’enregistrer la version des prix en toute sécurité. Veuillez recharger et réessayer."],
