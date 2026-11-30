@@ -1,6 +1,19 @@
 import jpeg from 'jpeg-js';
 import {ApiError} from './orders';
 import {readMultipart,jpegSize} from './media';
+// Older saved 16:9 banners keep their original bytes in storage. Public reads
+// crop the same vertical focal point as the storefront to the current standard.
+export function normalizeSavedBanner(bytes:Uint8Array,thumb=false):Uint8Array{
+ const width=thumb?320:1600,height=thumb?100:500,size=jpegSize(bytes);
+ if(size?.width===width&&size.height===height)return bytes;
+ if(size?.width!==width||size.height!==(thumb?180:900))throw new Error('Unsupported saved banner size');
+ const decoded=jpeg.decode(bytes,{useTArray:true,formatAsRGBA:true,tolerantDecoding:false,maxResolutionInMP:1.5,maxMemoryUsageInMB:48});
+ const y=Math.round((decoded.height-height)*.48),data=decoded.data.slice(y*width*4,(y+height)*width*4);
+ let result=new Uint8Array(jpeg.encode({width,height,data},82).data);
+ for(const quality of [74,66,58,50,42,34]){if(result.length<=500*1024)break;result=new Uint8Array(jpeg.encode({width,height,data},quality).data);}
+ if(result.length>500*1024)throw new Error('Normalized banner too large');
+ return result;
+}
 export async function prepareBanner(request:Request){
   const form=await readMultipart(request,2*1048576+16384),image=form.get('image'),name=form.get('name');
   if(!(image instanceof File)||image.type!=='image/jpeg'||!image.size||image.size>2*1048576)throw new ApiError(400,'Ảnh nền sau khi cắt phải là JPG, tối đa 2 MB.');

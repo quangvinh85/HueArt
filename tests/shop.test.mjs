@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
 import {bannerCrop} from '../src/shop/bannerCrop.ts';
 import {parseArtworkPriceDraft} from '../src/shop/artworkPriceDraft.ts';
 import {newArtworkPriceDraft} from '../src/shop/newArtworkPrices.ts';
+import {matchesArtworkSearch} from '../src/shop/artworkSearch.ts';
+
+test('storefront search finds photographers with accents, casing and extra spaces, while keeping title/location search',()=>{
+ const art={titles:{vi:'Xuân bên nhà',en:'Spring at home',fr:'Printemps'},locations:{vi:'A Lưới',en:'A Luoi',fr:'A Luoi'},photographer:'LÊ TẤN THANH'};
+ for(const query of ['Lê Tấn Thanh','le tan thanh','  LE   TAN   THANH  ','tấn thanh'])assert.equal(matchesArtworkSearch(art,query,'vi'),true,query);
+ assert.equal(matchesArtworkSearch({...art,photographer:'Đặng Huy Trứ'},'dang huy tru','en'),true);
+ assert.equal(matchesArtworkSearch(art,'Xuân','vi'),true);assert.equal(matchesArtworkSearch(art,'a luoi','en'),true);
+ assert.equal(matchesArtworkSearch({...art,photographer:undefined},'unknown','vi'),false);assert.equal(matchesArtworkSearch(art,'','fr'),true);
+});
 
 test('new artwork uploads default to 100, 50 and 30 USD without changing historical fallback prices',()=>{
  assert.deepEqual(parseArtworkPriceDraft(newArtworkPriceDraft()),{copyright:10000,'high-resolution':5000,'framed-print':3000});

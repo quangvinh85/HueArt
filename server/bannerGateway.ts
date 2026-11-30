@@ -2,7 +2,7 @@ import {get,put,del,BlobPreconditionFailedError} from '@vercel/blob';
 import {Buffer} from 'node:buffer';
 import {createHash} from 'node:crypto';
 import {proxyApi,type VercelBackendConfig} from './vercelProxy';
-import {prepareBanner} from './bannerImage';
+import {prepareBanner,normalizeSavedBanner} from './bannerImage';
 import {readBoundedBytes} from './limits';
 import {ApiError} from './orders';
 import type {HomepageSettings,HomepageBanner,HomepageText} from '../src/shop/homepageTypes';
@@ -13,7 +13,7 @@ type Config=VercelBackendConfig&{blobToken?:string;prefix:string};
 type Operations=Pick<typeof import('@vercel/blob'),'get'|'put'|'del'>;
 const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const uuid=(id:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id);
-const publicBanner=({fingerprint,bytes,creator,...banner}:Entry):HomepageBanner=>banner;
+const publicBanner=({fingerprint,bytes,creator,...banner}:Entry):HomepageBanner=>banner.height===900?{...banner,height:500,imageUrl:banner.imageUrl+'?format=wide-v1',thumbnailUrl:banner.thumbnailUrl+'&format=wide-v1'}:banner;
 export const isBannerRoute=(path:string)=>path==='/api/homepage-settings'||path==='/api/admin/homepage-settings'||path==='/api/admin/homepage-banners'||/^\/api\/homepage-banners\/[0-9a-f-]{36}$/.test(path);
 const cleanText=(value:any,max:number):HomepageText=>{
  if(!value||['vi','en','fr'].some(lang=>typeof value[lang]!=='string'||value[lang].length>max||/[\u0000-\u001f]/.test(value[lang]))||!value.vi.trim())throw new ApiError(400,'Nội dung giao diện không hợp lệ hoặc quá dài.');
@@ -60,7 +60,7 @@ export async function bannerGateway(request:Request,config:Config,send:typeof fe
   const {state,etag}=await readState();
   const decorate=(settings:HomepageSettings)=>{
    const banner=state.banners.find(item=>item.id===settings.backgroundBannerId);
-   return {...settings,backgroundBannerId:banner?.id||'',backgroundBannerUrl:banner?.imageUrl||''};
+   return {...settings,backgroundBannerId:banner?.id||'',backgroundBannerUrl:banner?publicBanner(banner).imageUrl:''};
   };
   const currentSettings=async():Promise<HomepageSettings>=>{
    if(state.settings)return decorate(state.settings);
@@ -114,7 +114,8 @@ export async function bannerGateway(request:Request,config:Config,send:typeof fe
   const image=await operations.get(config.prefix+id+(url.searchParams.get('size')==='thumb'?'-thumb':'')+'.jpg',{token,access:'private',useCache:false});
   if(!image||image.statusCode!==200||!image.stream)throw new ApiError(404,'Không tìm thấy ảnh banner.');
   if(request.method==='HEAD')await image.stream.cancel();
-  return new Response(request.method==='HEAD'?null:image.stream,{headers:{'Content-Type':'image/jpeg','Cache-Control':'public, max-age=86400, immutable','X-Content-Type-Options':'nosniff'}});
+  const body=request.method==='HEAD'?null:normalizeSavedBanner(await readBoundedBytes(new Request(url,{method:'POST',body:image.stream,duplex:'half'} as RequestInit),2*1048576),url.searchParams.get('size')==='thumb');
+  return new Response(body?new Uint8Array(body).buffer:null,{headers:{'Content-Type':'image/jpeg','Cache-Control':'public, max-age=86400, immutable','X-Content-Type-Options':'nosniff'}});
  }catch(error){
   if(error instanceof ApiError)return json({error:error.message},error.status);
   console.error('Banner service failed',error instanceof Error?error.name:'Unknown');

@@ -51,6 +51,20 @@ test('gateway leaves orders, submissions, login and other legacy APIs untouched'
  assert.equal(f.calls.length,0);
  assert.deepEqual(await(await f.request('/api/homepage-settings')).json(),{...oldSettings,backgroundBannerId:'',backgroundBannerUrl:''});
 });
+
+test('legacy saved banners are served as 1600x500 with cache-busted URLs and originals unchanged',async()=>{
+ const f=fixture(),banner=await(await f.upload()).json();
+ const legacy=jpeg.encode({width:1600,height:900,data:new Uint8Array(1600*900*4).fill(128)},70).data;
+ const oldThumb=jpeg.encode({width:320,height:180,data:new Uint8Array(320*180*4).fill(128)},70).data;
+ f.files.get(prefix+banner.id+'.jpg').bytes=legacy;f.files.get(prefix+banner.id+'-thumb.jpg').bytes=oldThumb;
+ const file=f.files.get(manifest),state=JSON.parse(file.bytes);state.banners[0].height=900;state.settings={...oldSettings,backgroundBannerId:banner.id};file.bytes=Buffer.from(JSON.stringify(state));
+ const before=f.calls.filter(call=>call.op==='put').length;
+ const settings=await(await f.request('/api/homepage-settings')).json();assert.match(settings.backgroundBannerUrl,/format=wide-v1/);
+ const full=jpeg.decode(Buffer.from(await(await f.request(settings.backgroundBannerUrl)).arrayBuffer()));assert.deepEqual([full.width,full.height],[1600,500]);
+ const library=await(await f.request('/api/admin/homepage-banners',{role:'admin'})).json();assert.equal(library.banners[0].height,500);
+ const thumb=jpeg.decode(Buffer.from(await(await f.request(library.banners[0].thumbnailUrl)).arrayBuffer()));assert.deepEqual([thumb.width,thumb.height],[320,100]);
+ assert.deepEqual(f.files.get(prefix+banner.id+'.jpg').bytes,legacy);assert.equal(f.calls.filter(call=>call.op==='put').length,before);
+});
 test('all banner writes require a valid old admin/sub-admin session and same-origin requests',async()=>{
  const f=fixture();assert.equal((await f.upload('invalid')).status,401);assert.equal((await f.upload('temporary')).status,403);
  assert.equal(f.calls.filter(call=>call.op==='put'||call.op==='get').length,0);
