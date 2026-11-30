@@ -194,13 +194,6 @@ export default function Shop() {
           <a href="#gallery" className="shop-primary">{tr("Chọn ảnh ngay ")}<ArrowDown size={16} /></a>
         </div>
       </section>
-      <section id="options" className="shop-container shop-pricing">
-        <div className="shop-section-title"><div><span className="shop-eyebrow">{tr("Giá rõ ràng, lựa chọn dễ dàng")}</span><h2>{tr("Ba cách sở hữu một bức ảnh")}</h2></div><p>{tr("Giá bán được hiển thị trên từng tác phẩm.")}</p></div>
-        <div className="shop-option-grid">{SALE_OPTIONS.map((option, index) => {
-            const Icon = icons[index];
-            return <article key={option.id} className="shop-price-card"><Icon size={23} /><div className="shop-price-heading"><h3>{tr(option.title)}</h3></div><p>{tr(option.description)}</p><a href="#gallery" onClick={() => setNotice(tr("Chọn một bức ảnh rồi chọn “{0}”.", tr(option.title)))}>{tr("Chọn ảnh ")}<ArrowRight size={15} /></a></article>;
-          })}</div>
-      </section>
       <section id="gallery" className="shop-container shop-gallery">
         <div className="shop-section-title"><div><span className="shop-eyebrow">{tr("Bộ sưu tập")}</span><h2>{tr("Chọn Ảnh mà bạn thích")}</h2></div><label className="shop-search"><Search size={17} /><input aria-label={tr("Tìm ảnh theo tên hoặc địa điểm")} placeholder={tr("Tìm ảnh, địa điểm…")} value={search} onChange={event => setSearch(event.target.value)} /></label></div>
         {catalogueError&&<div className="shop-order-error" role="alert">{tr(catalogueError)}<button className="shop-text-button" onClick={()=>void loadCatalogue()}>{tr('Thử lại')}</button></div>}
@@ -213,6 +206,13 @@ export default function Shop() {
             setCategory('all');
           }}>{tr("Xem tất cả ảnh")}</button></div>}
         {filtered.length>visibleCount&&<div className="shop-load-more"><button className="shop-secondary" onClick={()=>setVisibleCount(count=>count+12)}>{tr('Xem thêm ảnh')}</button></div>}
+      </section>
+      <section id="options" className="shop-container shop-pricing">
+        <div className="shop-section-title"><div><span className="shop-eyebrow">{tr("Giá rõ ràng, lựa chọn dễ dàng")}</span><h2>{tr("Ba cách sở hữu một bức ảnh")}</h2></div><p>{tr("Giá bán được hiển thị trên từng tác phẩm.")}</p></div>
+        <div className="shop-option-grid">{SALE_OPTIONS.map((option, index) => {
+            const Icon = icons[index];
+            return <article key={option.id} className="shop-price-card"><Icon size={23} /><div className="shop-price-heading"><h3>{tr(option.title)}</h3></div><p>{tr(option.description)}</p><a href="#gallery" onClick={() => setNotice(tr("Chọn một bức ảnh rồi chọn “{0}”.", tr(option.title)))}>{tr("Chọn ảnh ")}<ArrowRight size={15} /></a></article>;
+          })}</div>
       </section>
       <section className="shop-how shop-container"><div><span className="shop-eyebrow">{tr("Đặt ảnh thật đơn giản")}</span><h2>{tr("Chọn ảnh. Chọn loại. Liên hệ đặt hàng.")}</h2></div><ol><li><b>01</b><span>{tr("Chọn ảnh và một trong ba lựa chọn mua.")}</span></li><li><b>02</b><span>{tr("Kiểm tra giỏ hàng, điền thông tin liên hệ và gửi đơn trực tiếp.")}</span></li><li><b>03</b><span>{tr("Nhận xác nhận, thống nhất thanh toán và cách giao ảnh qua điện thoại.")}</span></li></ol></section>
     </main>
