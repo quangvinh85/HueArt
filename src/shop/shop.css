@@ -171,6 +171,16 @@
 .shop-art-image > .shop-protected-image img { object-fit:cover; }
 .shop-hero-image img { object-fit:cover; object-position:center 48%; }
 .shop-hero-image .shop-image-watermarks { color:#ffffff30; }
+@media(max-width:760px) {
+ .shop-hero { flex-direction:column; aspect-ratio:auto; min-height:0; background:#12161c; }
+ .shop-hero > .shop-hero-image { position:relative; z-index:auto; inset:auto; display:block; flex:none; width:100%; height:auto; aspect-ratio:16/5; object-fit:contain; object-position:center; }
+ .shop-hero-image img { object-fit:contain; object-position:center; }
+ .shop-hero-content.shop-container { width:100%; margin:0; padding:24px 20px; text-align:center; text-shadow:none; }
+ .shop-hero-content > .shop-eyebrow { padding:0; background:none; }
+ .shop-hero h1 { font-size:clamp(28px,7.5vw,38px); line-height:1.2; margin:14px 0; font-weight:500; }
+ .shop-hero h1 em { color:#f1cf91; font-style:normal; font-weight:600; }
+ .shop-hero p { width:auto; margin:0 0 18px; padding:0; background:none; font-size:14px; line-height:1.6; }
+}
 .shop-product-photo > .shop-protected-image { object-fit:contain; }
 .shop-product-photo > .shop-protected-image img { max-height:450px; height:auto; object-fit:contain; }
 .shop-cart-item > .shop-protected-image { flex-shrink:0; object-fit:cover; }
