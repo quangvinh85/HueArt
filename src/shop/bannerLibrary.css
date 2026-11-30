@@ -5,3 +5,4 @@
 .banner-live-preview.is-mobile:before{content:"";display:block;aspect-ratio:16/5;width:100%}
 .banner-live-preview.is-mobile>div{background:#12161c;text-shadow:none;width:100%;padding:24px 20px}
 .banner-live-preview.is-mobile strong{font-size:26px;color:#f1cf91}
+.banner-live-preview:not(.is-mobile) strong{background:#0b0c0ee6;padding:10px 14px;border-left:3px solid #dfb871;border-radius:5px}
