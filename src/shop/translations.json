@@ -2691,5 +2691,14 @@
   "Tác giả: {0}% · Phí quản lý website: {1}%": [
     "Photographer: {0}% · Website management: {1}%",
     "Auteur : {0} % · Gestion du site : {1} %"
-  ]
+  ],
+  "Ảnh không có dữ liệu. Vui lòng chọn lại ảnh.": ["The image is empty. Please select another image.", "Cette image est vide. Veuillez en sélectionner une autre."],
+  "Ảnh vượt giới hạn dung lượng. Vui lòng giảm dung lượng ảnh theo giới hạn ở ô chọn ảnh rồi chọn lại.": ["The image exceeds the file size limit. Reduce its size to the limit shown in the image picker, then select it again.", "L’image dépasse la taille autorisée. Réduisez sa taille selon la limite indiquée, puis sélectionnez-la à nouveau."],
+  "Ảnh HEIC/HEIF chưa được hỗ trợ. Vui lòng xuất ảnh sang JPG rồi chọn lại.": ["HEIC/HEIF images are not supported yet. Export the image as JPG, then select it again.", "Les images HEIC/HEIF ne sont pas encore prises en charge. Exportez l’image au format JPG, puis sélectionnez-la à nouveau."],
+  "Ảnh gửi lên quá lớn. Vui lòng giảm dung lượng ảnh theo giới hạn ở ô chọn ảnh rồi gửi lại.": ["The upload is too large. Reduce the image size to the limit shown in the image picker, then try again.", "L’envoi est trop volumineux. Réduisez la taille de l’image selon la limite indiquée, puis réessayez."],
+  "Chưa nhận được xác nhận từ máy chủ. Giữ nguyên biểu mẫu và bấm Gửi tác phẩm để thử lại.": ["The server has not confirmed the submission. Keep this form open and click Submit artwork to try again.", "Le serveur n’a pas confirmé l’envoi. Gardez ce formulaire ouvert et cliquez sur Soumettre une œuvre pour réessayer."],
+  "Gửi ảnh mất quá lâu. Giữ nguyên biểu mẫu, kiểm tra kết nối mạng rồi bấm Gửi tác phẩm để thử lại.": ["The upload took too long. Keep this form open, check your connection, then click Submit artwork to try again.", "L’envoi a pris trop de temps. Gardez ce formulaire ouvert, vérifiez votre connexion et cliquez sur Soumettre une œuvre pour réessayer."],
+  "Kết nối bị gián đoạn. Giữ nguyên biểu mẫu, kiểm tra kết nối mạng rồi bấm Gửi tác phẩm để thử lại.": ["The connection was interrupted. Keep this form open, check your connection, then click Submit artwork to try again.", "La connexion a été interrompue. Gardez ce formulaire ouvert, vérifiez votre connexion et cliquez sur Soumettre une œuvre pour réessayer."],
+  "Bạn vẫn có thể gửi tác phẩm với giá USD đã nhập; tỷ giá chỉ dùng để tham khảo giá VND.": ["You can still submit your artwork with the USD prices entered; the exchange rate is only used for the VND estimate.", "Vous pouvez toujours envoyer votre œuvre avec les prix saisis en USD ; le taux de change sert uniquement à l’estimation en VND."],
+  "Ảnh tối đa 40 megapixel và 20.000 pixel mỗi chiều.": ["Images are limited to 40 megapixels and 20,000 pixels per side.", "Les images sont limitées à 40 mégapixels et 20 000 pixels par côté."]
 }

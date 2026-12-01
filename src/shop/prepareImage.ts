@@ -1,9 +1,11 @@
 export const PREVIEW_WIDTHS=[160,480,960] as const;
 export interface PreparedImage {display:string;files:Record<number,File>}
 export async function prepareImage(file:File):Promise<PreparedImage>{
- const data=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Không đọc được ảnh. Vui lòng chọn lại ảnh JPG, PNG hoặc WebP.'));reader.readAsDataURL(file);});
- const image=await new Promise<HTMLImageElement>((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Không đọc được ảnh. Vui lòng chọn lại ảnh JPG, PNG hoặc WebP.'));img.src=data;});
- if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth*image.naturalHeight>80000000)throw new Error('Ảnh quá lớn hoặc không hợp lệ.');
+ const url=URL.createObjectURL(file);
+ try{
+ const image=await new Promise<HTMLImageElement>((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Không đọc được ảnh. Vui lòng chọn lại ảnh JPG, PNG hoặc WebP.'));img.src=url;});
+ if(!image.naturalWidth||!image.naturalHeight)throw new Error('Không đọc được ảnh. Vui lòng chọn lại ảnh JPG, PNG hoặc WebP.');
+ if(image.naturalWidth>20000||image.naturalHeight>20000||image.naturalWidth*image.naturalHeight>40000000)throw new Error('Ảnh tối đa 40 megapixel và 20.000 pixel mỗi chiều.');
  const files:Record<number,File>={};let display='';
  for(const size of PREVIEW_WIDTHS){
   const scale=Math.min(1,size/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
@@ -16,4 +18,5 @@ export async function prepareImage(file:File):Promise<PreparedImage>{
   if(size===960)display=canvas.toDataURL('image/jpeg',.72);canvas.width=canvas.height=1;
  }
  return {display,files};
+ }finally{URL.revokeObjectURL(url);}
 }
