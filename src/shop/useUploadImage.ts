@@ -1,6 +1,7 @@
 import {useRef,useState,useEffect} from 'react';
 import {prepareImage,type PreparedImage} from './prepareImage';
 import {MAX_UPLOAD_MB} from './platform';
+import {uploadImageFile} from './uploadImageFile';
 export function useUploadImage(){
  const [file,setFile]=useState<File|null>(null),[prepared,setPrepared]=useState<PreparedImage|null>(null),[preparing,setPreparing]=useState(false),[imageError,setImageError]=useState(''),[dragging,setDragging]=useState(false);
  const inputRef=useRef<HTMLInputElement>(null),sequence=useRef(0);
@@ -8,9 +9,8 @@ export function useUploadImage(){
  const clear=()=>{sequence.current++;setFile(null);setPrepared(null);setPreparing(false);setImageError('');if(inputRef.current)inputRef.current.value='';};
  const choose=async(selected:File|undefined)=>{
   if(!selected)return;const current=++sequence.current;setImageError('');setPrepared(null);setFile(null);
-  if(!['image/jpeg','image/png','image/webp'].includes(selected.type)||!selected.size||selected.size>MAX_UPLOAD_MB*1048576){setPreparing(false);setImageError('Chọn ảnh JPG, PNG hoặc WebP đúng định dạng và giới hạn dung lượng.');if(inputRef.current)inputRef.current.value='';return;}
   setPreparing(true);
-  try{const result=await prepareImage(selected);if(sequence.current===current){setFile(selected);setPrepared(result);}}
+  try{const checked=await uploadImageFile(selected,MAX_UPLOAD_MB*1048576);if(sequence.current!==current)return;const result=await prepareImage(checked);if(sequence.current===current){setFile(checked);setPrepared(result);}}
   catch(error){if(sequence.current===current){setImageError(error instanceof Error?error.message:'Không tạo được ảnh xem trước.');if(inputRef.current)inputRef.current.value='';}}
   finally{if(sequence.current===current)setPreparing(false);}
  };

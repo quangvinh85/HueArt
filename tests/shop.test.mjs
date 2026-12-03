@@ -4,6 +4,49 @@ import {bannerCrop} from '../src/shop/bannerCrop.ts';
 import {parseArtworkPriceDraft} from '../src/shop/artworkPriceDraft.ts';
 import {newArtworkPriceDraft} from '../src/shop/newArtworkPrices.ts';
 import {matchesArtworkSearch} from '../src/shop/artworkSearch.ts';
+import {uploadImageFile} from '../src/shop/uploadImageFile.ts';
+import {sendArtwork} from '../src/shop/submissionApi.ts';
+import {readFileSync} from 'node:fs';
+
+test('file pickers with missing or incorrect MIME types keep the original JPEG bytes',async()=>{
+ const bytes=readFileSync(new URL('./fixtures/preview.jpg',import.meta.url));
+ for(const type of ['', 'application/octet-stream', 'image/png', 'image/jpeg']){
+  const original=new File([bytes],'camera-photo.JPG',{type,lastModified:12345});
+  const checked=await uploadImageFile(original,3*1048576);
+  assert.equal(checked.type,'image/jpeg');assert.equal(checked.name,original.name);assert.equal(checked.lastModified,12345);
+  assert.deepEqual(new Uint8Array(await checked.arrayBuffer()),new Uint8Array(bytes));
+ }
+});
+
+test('empty, oversized and unsupported images show actionable errors before uploading',async()=>{
+ await assert.rejects(uploadImageFile(new File([],'empty.jpg'),100),/không có dữ liệu/);
+ await assert.rejects(uploadImageFile(new File([new Uint8Array(101)],'large.jpg'),100),/vượt giới hạn dung lượng/);
+ await assert.rejects(uploadImageFile(new File(['not an image'],'fake.jpg',{type:'image/jpeg'}),100),/JPG, PNG hoặc WebP/);
+ await assert.rejects(uploadImageFile(new File(['unsupported'],'camera.HEIC',{type:'image/heic'}),100),/xuất ảnh sang JPG/);
+});
+
+test('submission retry reuses the exact original multipart and key after a lost response',async()=>{
+ const data=new FormData(),key=crypto.randomUUID();data.append('metadata',JSON.stringify({submissionKey:key}));
+ let calls=0;
+ const send=async(path,options)=>{assert.equal(path,'/api/submissions');assert.equal(options.method,'POST');assert.equal(options.body,data);assert.equal(options.credentials,'same-origin');calls++;if(calls===1)throw new TypeError('Failed to fetch');return Response.json({reference:'DHT-ART-1234ABCD'});};
+ await assert.rejects(sendArtwork(data,send),/Kết nối bị gián đoạn/);
+ assert.deepEqual(await sendArtwork(data,send),{reference:'DHT-ART-1234ABCD'});assert.equal(calls,2);
+ assert.equal(JSON.parse(data.get('metadata')).submissionKey,key);
+});
+
+test('submission handles platform payload limits, server validation and missing confirmations',async()=>{
+ const data=new FormData();
+ await assert.rejects(sendArtwork(data,async()=>new Response('FUNCTION_PAYLOAD_TOO_LARGE',{status:413})),/giảm dung lượng ảnh/);
+ await assert.rejects(sendArtwork(data,async()=>Response.json({error:'Ảnh tối đa 40 megapixel.'},{status:400})),/40 megapixel/);
+ for(const response of [new Response('upstream unavailable',{status:502}),Response.json({ok:true}),Response.json(null)])await assert.rejects(sendArtwork(data,async()=>response),/Giữ nguyên biểu mẫu/);
+});
+
+test('a stalled submission is aborted and can be retried without clearing the form',async()=>{
+ const data=new FormData();data.append('metadata','keep this');
+ const send=async(_path,options)=>new Promise((_resolve,reject)=>options.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true}));
+ await assert.rejects(sendArtwork(data,send,5),/Gửi ảnh mất quá lâu/);
+ assert.equal(data.get('metadata'),'keep this');
+});
 
 test('storefront search finds photographers with accents, casing and extra spaces, while keeping title/location search',()=>{
  const art={titles:{vi:'Xuân bên nhà',en:'Spring at home',fr:'Printemps'},locations:{vi:'A Lưới',en:'A Luoi',fr:'A Luoi'},photographer:'LÊ TẤN THANH'};
