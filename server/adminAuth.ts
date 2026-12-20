@@ -1,6 +1,7 @@
 import {getAdminSecurity,authenticateSecondFactor} from './twoFactor';
 import { vercelBridge } from './vercelBridge';
 import { ApiError } from './orders';
+import {isRevokedStaff} from './revokedStaff';
 const COOKIE_NAME = '__Host-hueart_admin';
 const SESSION_SECONDS = 8 * 60 * 60;
 export interface AuthEnv { ADDITIONAL_ADMIN_USERNAME?:string; ADDITIONAL_ADMIN_PASSWORD_HASH?:string; SUB_ADMIN_USERNAME?:string; SUB_ADMIN_PASSWORD_HASH?:string; ADMIN_EMAIL: string; ADMIN_USERNAME?: string; ADMIN_PASSWORD_HASH?: string; VERCEL_BRIDGE_TOKEN?: string; DB: any; }
@@ -71,7 +72,7 @@ export async function adminIdentity(request: Request, env: AuthEnv) {
         }
       }else if(session.account_id){
         const account=await env.DB.prepare('SELECT * FROM staff_accounts WHERE id = ?').bind(session.account_id).first();
-        if(account&&!account.disabled&&session.password_version===await hashToken(account.password_hash)){
+        if(account&&!account.disabled&&!isRevokedStaff(account.username)&&session.password_version===await hashToken(account.password_hash)){
           isAdmin=true;role='sub-admin';accountId=account.id;mustChangePassword=Boolean(account.must_change_password);username=account.username;
         }
       }else if(session.password_version===await hashToken(env.ADMIN_PASSWORD_HASH)){isAdmin=true;role='admin';username=env.ADMIN_USERNAME;}
@@ -129,7 +130,7 @@ export async function adminAuth(request: Request,env:AuthEnv,actor:Awaited<Retur
     if(account)passwordHash=account.password_hash;
   }
   const validPassword=await verifyPassword(password,passwordHash);
-  if(!validPassword||(!owner&&(!account||account.disabled)))throw new ApiError(401,'Tên đăng nhập hoặc mật khẩu không đúng.');
+  if(!validPassword||(!owner&&(!account||account.disabled||isRevokedStaff(account.username))))throw new ApiError(401,'Tên đăng nhập hoặc mật khẩu không đúng.');
   epoch=owner||account?.id===ADDITIONAL_ADMIN_ID?await authenticateSecondFactor(adminSecurityEnv(env,account?.id||null),body?.otp):(await getAdminSecurity(env)).epoch;
   if(epoch===null)throw new ApiError(401,'Mã xác thực không đúng hoặc đã dùng.');
   await env.DB.prepare('DELETE FROM admin_login_attempts WHERE attempt_key = ?').bind(attemptKey).run();

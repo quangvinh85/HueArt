@@ -36,7 +36,7 @@ function fixture(){
   if(faults.sourceDown)throw new Error('Unavailable');
   if(route==='/api/session'){
    const value=init.headers.get('Cookie'),role=value===cookie('admin')?'admin':value===cookie('staff')||value===cookie('temporary')?'sub-admin':null;
-   return Response.json({isAdmin:Boolean(role),role,mustChangePassword:value===cookie('temporary'),username:role==='admin'?'vinhhuong119':'Thanhfab'});
+   return Response.json({isAdmin:Boolean(role),role,mustChangePassword:value===cookie('temporary'),username:role==='admin'?'vinhhuong119':'fixture-staff'});
   }
   if(route==='/api/homepage-settings')return Response.json(oldSettings);
   if(route==='/api/catalog')return Response.json({artworks:[{id:'legacy-art'}]});

@@ -4,6 +4,7 @@ import { Readable } from 'node:stream';
 import process from 'node:process';
 import { proxyApi,MAX_VERCEL_BODY } from '../server/vercelProxy.ts';
 import {zaloConnect} from '../server/zaloConnect.ts';
+import {staffAccess} from '../server/staffAccess.ts';
 
 export default async function handler(req:IncomingMessage & {body?:unknown},res:ServerResponse){
   for(const [key,value] of Object.entries(securityHeaders()))res.setHeader(key,value);
@@ -32,6 +33,12 @@ export default async function handler(req:IncomingMessage & {body?:unknown},res:
       serviceToken:process.env.HUEART_BACKEND_SERVICE_TOKEN,
       bridgeToken:process.env.HUEART_BACKEND_BRIDGE_TOKEN,
     };
+    const denied=await staffAccess(incoming,backendConfig);
+    if(denied){
+      res.statusCode=denied.status;denied.headers.forEach((value,key)=>{if(key.toLowerCase()!=='set-cookie')res.setHeader(key,value);});
+      const cookies=denied.headers.getSetCookie();if(cookies.length)res.setHeader('Set-Cookie',cookies);
+      res.end(await denied.text());return;
+    }
     const bannerRoute=/^\/api\/(?:homepage-settings|admin\/(?:homepage-settings|homepage-banners)|homepage-banners\/[0-9a-f-]{36})$/.test(publicUrl.pathname);
     const bannerResponse=process.env.HUEART_BANNERS_ENABLED==='true'&&bannerRoute
       ?await (await import('../server/banner-gateway.generated.mjs')).bannerGateway(incoming,{...backendConfig,blobToken:process.env.BLOB_READ_WRITE_TOKEN,prefix:process.env.VERCEL_ENV==='production'?'hueart-banners/production/':'hueart-banners/preview/'})
