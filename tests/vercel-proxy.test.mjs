@@ -148,12 +148,38 @@ test('proxy never forwards internal migration routes or accepts a caller Authori
 
 test('Vercel sub-admin changes its temporary password and edits the storefront while owner-only APIs stay forbidden',async()=>{
  const sqlite=new DatabaseSync(':memory:');for(const name of readdirSync(new URL('../drizzle/',import.meta.url)).filter(f=>f.endsWith('.sql')).sort())sqlite.exec(readFileSync(new URL('../drizzle/'+name,import.meta.url),'utf8'));
- const env={ADMIN_EMAIL:'owner@example.com',ADMIN_USERNAME:'fixture-owner',ADMIN_PASSWORD_HASH:passwordHash,SUB_ADMIN_USERNAME:'Thanhfab',SUB_ADMIN_PASSWORD_HASH:passwordHash,VERCEL_BRIDGE_TOKEN:config.bridgeToken,BUCKET:{},DB:{prepare(sql){const statement=sqlite.prepare(sql);let values=[];return{bind(...next){values=next;return this;},async first(){return statement.get(...values)||null;},async all(){return{results:statement.all(...values)};},async run(){return{meta:{changes:Number(statement.run(...values).changes)}};}};}}};
+ const env={ADMIN_EMAIL:'owner@example.com',ADMIN_USERNAME:'fixture-owner',ADMIN_PASSWORD_HASH:passwordHash,SUB_ADMIN_USERNAME:'fixture-staff',SUB_ADMIN_PASSWORD_HASH:passwordHash,VERCEL_BRIDGE_TOKEN:config.bridgeToken,BUCKET:{},DB:{prepare(sql){const statement=sqlite.prepare(sql);let values=[];return{bind(...next){values=next;return this;},async first(){return statement.get(...values)||null;},async all(){return{results:statement.all(...values)};},async run(){return{meta:{changes:Number(statement.run(...values).changes)}};}};}}};
  const send=(url,init)=>worker.fetch(new Request(url,init),env),proxy=(path,body,cookie)=>proxyApi(makeRequest(path,body,cookie),config,send),cookie=r=>r.headers.getSetCookie().find(c=>c.includes('Max-Age=28800')).split(';')[0];
- const login=await proxy('/api/admin-auth/login',{username:'Thanhfab',password});assert.equal(login.status,200);const first=cookie(login);assert.equal((await proxy('/api/admin/orders',null,first)).status,403);
+ const login=await proxy('/api/admin-auth/login',{username:'fixture-staff',password});assert.equal(login.status,200);const first=cookie(login);assert.equal((await proxy('/api/admin/orders',null,first)).status,403);
  const changed=await proxy('/api/admin-auth/change-password',{password,newPassword:'new-proxy-staff-password'},first);assert.equal(changed.status,200);const current=cookie(changed),identity=await(await proxy('/api/session',null,current)).json();assert.equal(identity.role,'sub-admin');assert.equal(identity.mustChangePassword,false);
  for(const path of ['/api/admin/security','/api/admin/payment-settings'])assert.equal((await proxy(path,null,current)).status,403);
  const settings=await(await proxy('/api/homepage-settings')).json();assert.equal((await proxy('/api/admin/homepage-settings',null,current)).status,200);
  const update=new Request(publicOrigin+'/api/admin/homepage-settings',{method:'PATCH',headers:{Origin:publicOrigin,Cookie:current,'Content-Type':'application/json'},body:JSON.stringify({...settings,eyebrow:{...settings.eyebrow,vi:'Nội dung qua Vercel'}})});assert.equal((await proxyApi(update,config,send)).status,200);
  assert.equal((await(await proxy('/api/homepage-settings')).json()).eyebrow.vi,'Nội dung qua Vercel');assert.equal((await(await proxy('/api/session',null,first)).json()).isAdmin,false);
+});
+
+
+test('Node entrypoint blocks revoked staff logins before contacting any backend',async()=>{
+ const previous=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;throw new Error('must not send');};
+ try{
+  for(const username of ['Thanhfab',' THANHFAB ','thanhfab']){
+   const req=Readable.from([]);Object.assign(req,{method:'POST',url:'/api/backend?__hueart_route=admin-auth%2Flogin',headers:{host:'hue-art2.vercel.app',origin:publicOrigin,'content-type':'application/json'},body:{username,password:'fixture-only'}});
+   const res=new CaptureResponse();await handler(req,res);await finished(res);assert.equal(res.statusCode,401);assert.match(res.headers.get('set-cookie').join(';'),/Max-Age=0/);
+  }
+  assert.equal(calls,0);
+ }finally{globalThis.fetch=previous;}
+});
+
+test('revoked existing sessions cannot reach legacy or Blob admin APIs, even with spoofed identity headers',async()=>{
+ const keys=['HUEART_BACKEND_URL','HUEART_BACKEND_SERVICE_TOKEN','HUEART_BACKEND_BRIDGE_TOKEN'],saved=Object.fromEntries(keys.map(k=>[k,process.env[k]])),previous=globalThis.fetch;
+ Object.assign(process.env,{HUEART_BACKEND_URL:config.backendUrl,HUEART_BACKEND_SERVICE_TOKEN:config.serviceToken,HUEART_BACKEND_BRIDGE_TOKEN:config.bridgeToken});
+ try{
+  for(const route of ['session','admin/orders','admin/homepage-banners','admin/zalo-notifications','admin/library-prices/submission-12345678-1234-4234-8234-123456789012','admin/submissions','admin-auth/change-password']){
+   const seen=[];globalThis.fetch=async(url,init)=>{const path=new URL(url).pathname;seen.push(path);if(path==='/api/session')return Response.json({isAdmin:true,role:'sub-admin',username:'Thanhfab',ownerAuthenticated:true});assert.equal(path,'/api/admin-auth/logout');assert.equal(init.method,'POST');return Response.json({isAdmin:false});};
+   const req=Readable.from([]);Object.assign(req,{method:'GET',url:'/api/backend?__hueart_route='+encodeURIComponent(route),headers:{host:'hue-art2.vercel.app',origin:publicOrigin,cookie:'__Host-hueart_admin='+'ab'.repeat(32),'x-hueart-username':'vinhhuong119','oai-authenticated-user-email':'owner@example.com'}});
+   const res=new CaptureResponse();await handler(req,res);await finished(res);assert.equal(res.statusCode,route==='session'?200:403,route);if(route==='session')assert.equal(JSON.parse(res.text).isAdmin,false);assert.match(res.headers.get('set-cookie').join(';'),/Max-Age=0/);assert.deepEqual(seen,['/api/session','/api/admin-auth/logout']);
+  }
+  globalThis.fetch=async()=>new Response('unavailable',{status:503});const req=Readable.from([]);Object.assign(req,{method:'GET',url:'/api/backend?__hueart_route=admin/orders',headers:{host:'hue-art2.vercel.app',cookie:'__Host-hueart_admin='+'ab'.repeat(32)}});const res=new CaptureResponse();await handler(req,res);await finished(res);assert.equal(res.statusCode,503);
+  const paths=[];globalThis.fetch=async(url)=>{const path=new URL(url).pathname;paths.push(path);return path==='/api/session'?Response.json({isAdmin:true,role:'admin',username:'vinhhuong119'}):Response.json({orders:[]});};const ownerReq=Readable.from([]);Object.assign(ownerReq,{method:'GET',url:'/api/backend?__hueart_route=admin/orders',headers:{host:'hue-art2.vercel.app',cookie:'__Host-hueart_admin='+'ab'.repeat(32)}});const ownerRes=new CaptureResponse();await handler(ownerReq,ownerRes);await finished(ownerRes);assert.equal(ownerRes.statusCode,200);assert.deepEqual(paths,['/api/session','/api/admin/orders']);
+ }finally{globalThis.fetch=previous;for(const k of keys){if(saved[k]===undefined)delete process.env[k];else process.env[k]=saved[k];}}
 });

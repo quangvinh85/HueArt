@@ -221,3 +221,10 @@ Bản ghi có thẩm quyền cho hồ sơ v3 là receipt 70/30, phiên bản và
 Lần đầu tiếp nhận phiên bản mới ghi mốc kích hoạt trước khi upload; bản ghi tỷ lệ được xác nhận sau khi backend đã lưu ảnh thành công. Nếu lưu receipt lỗi, UI báo chưa hoàn tất và giữ biểu mẫu để gửi lại cùng submissionKey. Các yêu cầu lặp giữ timestamp receipt đầu tiên. Admin Vercel đối chiếu receipt khi đọc/duyệt; hồ sơ mới sau mốc kích hoạt thiếu receipt bị chặn duyệt để tránh dùng nhầm tỷ lệ v2. Trạng thái cũ trước mốc kích hoạt giữ nguyên. Admin nên quản lý hồ sơ mới qua tên miền Vercel chính, vì giao diện Sites trực tiếp chưa đọc các receipt này.
 
 Sao lưu/chuyển dữ liệu phải gồm D1/R2 và namespace hueart-consents tương ứng. Khi nâng cấp Worker Sites lên chính sách v3 cần đặt HUEART_BACKEND_REVENUE_VERSION=2026-11-29-v3 và nhập các receipt có thẩm quyền trước khi dùng riêng D1 để đối soát. Đây là lưu xác nhận thỏa thuận, không tự chuyển tiền hoặc tính hoa hồng thanh toán.
+
+
+### Revoked staff access
+
+`Thanhfab` is revoked in `server/revokedStaff.ts`. `staffAccess` runs before every Vercel API gateway: new logins are denied; a verified legacy session for this username is refused, its presented token is logged out at the legacy backend, and its cookie is cleared. Identity comes only from the authenticated server-to-server session lookup. An unavailable identity check fails closed. The native Worker applies the same revocation if it is redeployed later.
+
+The legacy Sites database is currently inaccessible to its owner. Its account row and historical login/session records cannot be edited or read through the current connection. Do not report a last-login timestamp without an authoritative record. Vercel WAF must deny `/api/` on obsolete deployment hosts, with only the current guarded production domains and explicitly verified guarded previews permitted. This prevents older deploys from bypassing the revocation. Add a new preview hostname to that rule only after verifying its source contains the revocation. Do not remove the rule or roll back production to a build without the guard.

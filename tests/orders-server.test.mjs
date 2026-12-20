@@ -789,7 +789,7 @@ test('additional admin 2FA and recovery are isolated from the owner and sub-admi
  const enabled=await action('/enable',{code:testTotp(setup.data.secret)});assert.equal(enabled.status,200);
  assert.equal((await f.request('/api/session?username=quangvinh111285')).data.twoFactorEnabled,true);
  assert.equal((await f.request('/api/session?username=test-owner')).data.twoFactorEnabled,false);
- assert.equal((await f.request('/api/session?username=Thanhfab')).data.twoFactorEnabled,false);
+ assert.equal((await f.request('/api/session?username=fixture-staff')).data.twoFactorEnabled,false);
  assert.equal((await f.request('/api/session',{headers})).data.isAdmin,true);
  assert.equal((await f.request('/api/session',{headers:otherHeaders})).data.isAdmin,false);
  assert.equal((await f.request('/api/session',{headers:owner})).data.isAdmin,true);
@@ -804,7 +804,7 @@ test('additional admin 2FA and recovery are isolated from the owner and sub-admi
 });
 
 test('additional admin rejects colliding usernames and malformed password hashes',async()=>{
- for(const username of ['test-owner','THANHFAB','invalid name']){
+ for(const username of ['test-owner','FIXTURE-STAFF','invalid name']){
   const f=await subAdminFixture();f.env.ADDITIONAL_ADMIN_USERNAME=username;f.env.ADDITIONAL_ADMIN_PASSWORD_HASH=TEST_HASH;
   assert.equal((await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'new-admin',password:TEST_PASSWORD}})).status,503);
  }
@@ -814,8 +814,8 @@ test('additional admin rejects colliding usernames and malformed password hashes
 });
 
 async function subAdminFixture(){
- const f=fixture();f.env.SUB_ADMIN_USERNAME='Thanhfab';f.env.SUB_ADMIN_PASSWORD_HASH=TEST_HASH;
- const login=await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'Thanhfab',password:TEST_PASSWORD,role:'admin'}});
+ const f=fixture();f.env.SUB_ADMIN_USERNAME='fixture-staff';f.env.SUB_ADMIN_PASSWORD_HASH=TEST_HASH;
+ const login=await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'fixture-staff',password:TEST_PASSWORD,role:'admin'}});
  assert.equal(login.status,200);assert.equal(login.data.role,'sub-admin');assert.equal(login.data.mustChangePassword,true);
  const headers={...ownerIdentity,Cookie:sessionCookie(login)};
  return {...f,headers};
@@ -829,15 +829,15 @@ test('sub-admin is provisioned once, must change password, cannot promote itself
  const changed=await f.request('/api/admin-auth/change-password',{method:'POST',headers:f.headers,body:{password:TEST_PASSWORD,newPassword:'new-private-test-password',role:'admin'}});assert.equal(changed.status,200);assert.equal(changed.data.role,'sub-admin');assert.equal(changed.data.mustChangePassword,false);
  assert.equal((await f.request('/api/session',{headers:f.headers})).data.isAdmin,false,'old session revoked');
  const headers={...ownerIdentity,Cookie:sessionCookie(changed)};
- const session=(await f.request('/api/session',{headers})).data;assert.equal(session.role,'sub-admin');assert.equal(session.username,'Thanhfab');assert.equal(session.mustChangePassword,false);
+ const session=(await f.request('/api/session',{headers})).data;assert.equal(session.role,'sub-admin');assert.equal(session.username,'fixture-staff');assert.equal(session.mustChangePassword,false);
  for(const path of ['/api/admin/orders','/api/admin/catalog','/api/admin/submissions','/api/admin/contact-settings','/api/admin/homepage-settings'])assert.equal((await f.request(path,{headers})).status,200,path);
  for(const path of ['/api/admin/payment-settings','/api/admin/security','/api/admin/security/setup','/api/admin/security/enable','/api/admin/security/disable'])for(const method of ['GET','POST','PATCH'])assert.equal((await f.request(path,{headers,method,...(method==='GET'?{}:{body:{version:0,password:TEST_PASSWORD,role:'admin'}})})).status,403,path+method);
  assert.equal((await f.request('/api/admin/payment-settings',{headers:owner})).status,200);assert.equal((await f.request('/api/admin/security',{headers:owner})).status,200);
  const row=f.sqlite.prepare('SELECT * FROM staff_accounts').get();assert.notEqual(row.password_hash,TEST_HASH);assert.doesNotMatch(row.password_hash,/new-private-test-password/);assert.equal(row.must_change_password,0);
- assert.equal((await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'thanhfab',password:TEST_PASSWORD}})).status,401,'bootstrap never restores temporary password');
- const next=await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'THANHFAB',password:'new-private-test-password'}});assert.equal(next.status,200);assert.equal(next.data.role,'sub-admin');
+ assert.equal((await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'fixture-staff',password:TEST_PASSWORD}})).status,401,'bootstrap never restores temporary password');
+ const next=await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'FIXTURE-STAFF',password:'new-private-test-password'}});assert.equal(next.status,200);assert.equal(next.data.role,'sub-admin');
  f.sqlite.prepare('UPDATE staff_accounts SET disabled=1').run();assert.equal((await f.request('/api/session',{headers})).data.isAdmin,false);
- assert.equal((await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'Thanhfab',password:'new-private-test-password'}})).status,401);
+ assert.equal((await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username:'fixture-staff',password:'new-private-test-password'}})).status,401);
 });
 test('both roles can update localized homepage content and approved background, with validation and conflict protection',async()=>{
  const f=await subAdminFixture(),changed=await f.request('/api/admin-auth/change-password',{method:'POST',headers:f.headers,body:{password:TEST_PASSWORD,newPassword:'new-private-test-password'}}),headers={...ownerIdentity,Cookie:sessionCookie(changed)};
@@ -855,6 +855,18 @@ test('login options show 2FA only when enabled and relevant to the entered owner
  f.sqlite.prepare("INSERT INTO shop_settings (key,value_json,version,updated_at) VALUES ('admin_security',?,1,?)").run(JSON.stringify({enabled:true,epoch:0}),new Date().toISOString());
  assert.equal((await f.request('/api/session')).data.twoFactorEnabled,true);
  assert.equal((await f.request('/api/session?username=test-owner')).data.twoFactorEnabled,true);
- assert.equal((await f.request('/api/session?username=Thanhfab')).data.twoFactorEnabled,false);
+ assert.equal((await f.request('/api/session?username=fixture-staff')).data.twoFactorEnabled,false);
  const body={username:'test-owner',password:TEST_PASSWORD};assert.equal((await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body})).status,401);
+});
+
+
+test('revoked staff username cannot reuse an existing native session or log in again',async()=>{
+ const f=await subAdminFixture();
+ const changed=await f.request('/api/admin-auth/change-password',{method:'POST',headers:f.headers,body:{password:TEST_PASSWORD,newPassword:'revoked-staff-fixture-password'}});assert.equal(changed.status,200);
+ const headers={...ownerIdentity,Cookie:sessionCookie(changed)};assert.equal((await f.request('/api/session',{headers})).data.isAdmin,true);
+ f.sqlite.prepare('UPDATE staff_accounts SET username = ? WHERE id = ?').run('Thanhfab','sub-admin');
+ assert.equal((await f.request('/api/session',{headers})).data.isAdmin,false);
+ assert.equal((await f.request('/api/admin/orders',{headers})).status,403);
+ for(const username of ['Thanhfab','THANHFAB','thanhfab'])assert.equal((await f.request('/api/admin-auth/login',{method:'POST',headers:ownerIdentity,body:{username,password:'revoked-staff-fixture-password'}})).status,401);
+ assert.equal((await f.request('/api/session',{headers:owner})).data.isAdmin,true);
 });

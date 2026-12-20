@@ -48,7 +48,7 @@ function fixture(){
   const target=new URL(url),path=target.pathname;calls.push({op:'legacy',path,method:init.method});
   assert.equal(target.origin,config.backendUrl);assert.equal(init.headers.get('Authorization'),'Bearer '+config.bridgeToken);
   const credential=init.headers.get('Cookie'),role=credential===cookie('admin')?'admin':credential===cookie('staff')||credential===cookie('temporary')?'sub-admin':null;
-  if(path==='/api/session')return Response.json({isAdmin:Boolean(role),role,mustChangePassword:credential===cookie('temporary'),username:role==='admin'?'vinhhuong119':'Thanhfab'});
+  if(path==='/api/session')return Response.json({isAdmin:Boolean(role),role,mustChangePassword:credential===cookie('temporary'),username:role==='admin'?'vinhhuong119':'fixture-staff'});
   if(!role)return Response.json({error:'Sign in'},{status:401});
   if(path==='/api/admin/catalog'){
    assert.equal(target.searchParams.get('q'),artworkId);
