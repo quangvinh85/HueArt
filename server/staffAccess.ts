@@ -1,5 +1,5 @@
-import {proxyApi,type VercelBackendConfig} from './vercelProxy';
-import {isRevokedStaff} from './revokedStaff';
+import {proxyApi,type VercelBackendConfig} from './vercelProxy.ts';
+import {isRevokedStaff} from './revokedStaff.ts';
 const expired='__Host-hueart_admin=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
 const json=(body:unknown,status=200,clear=false)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(clear?{'Set-Cookie':expired}:{})}});
 // Run before every Vercel gateway, including gateways backed by private Blob.
