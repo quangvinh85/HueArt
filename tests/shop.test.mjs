@@ -1,3 +1,4 @@
+import {artworkCode,catalogueCodeQuery} from '../src/shop/artworkCode.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {bannerCrop} from '../src/shop/bannerCrop.ts';
@@ -154,4 +155,19 @@ test('cart totals and order text use approved per-artwork prices and keep defaul
  assert.equal(itemTotal(items[2],priced),26.97);assert.equal(cartTotal(items,priced),61.65);
  assert.match(orderText(items,customer,priced),/61\.65 USD/);
  assert.equal(cartTotal([...items,{artworkId:'hue',optionId:'high-resolution',quantity:1}],priced),66.65);
+});
+
+
+test('photo codes match existing submission references and map back to searchable IDs',()=>{
+ const id='submission-8213bf33-b798-4f9f-aa3b-3a9f8efc2a3f';
+ assert.equal(artworkCode(id),'DHT-ART-8213BF33');assert.equal(catalogueCodeQuery(' dht-art-8213bf33 '),'8213bf33');
+ const originalIds=[...readFileSync(new URL('../src/data/artworks.ts',import.meta.url),'utf8').matchAll(/    id: '([^']+)'/g)].map(match=>match[1]);
+ const codes=originalIds.map(artworkCode);assert.equal(new Set(codes).size,originalIds.length);
+ assert.equal(artworkCode('meridian-gate-twilight'),'DHT-0001');assert.equal(artworkCode('tinh-tam-lotus-dew'),'DHT-0012');
+ for(const id of [...originalIds].reverse())assert.equal(catalogueCodeQuery(artworkCode(id)),id);
+ assert.equal(catalogueCodeQuery('Tên tác phẩm'),'Tên tác phẩm');
+ assert.equal(catalogueCodeQuery(artworkCode('future-original-photo')),'future-original-photo');
+ const art={id,titles:{vi:'Đôi mắt',en:'Eyes',fr:'Les yeux'},locations:{vi:'Huế',en:'Hue',fr:'Hue'},photographer:'Tý Phạm Văn'};
+ for(const language of ['vi','en','fr'])assert.equal(matchesArtworkSearch(art,'dht-art-8213bf33',language),true);
+ assert.equal(matchesArtworkSearch(art,'ty pham van','vi'),true);
 });

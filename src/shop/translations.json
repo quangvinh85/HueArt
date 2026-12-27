@@ -2700,5 +2700,9 @@
   "Gửi ảnh mất quá lâu. Giữ nguyên biểu mẫu, kiểm tra kết nối mạng rồi bấm Gửi tác phẩm để thử lại.": ["The upload took too long. Keep this form open, check your connection, then click Submit artwork to try again.", "L’envoi a pris trop de temps. Gardez ce formulaire ouvert, vérifiez votre connexion et cliquez sur Soumettre une œuvre pour réessayer."],
   "Kết nối bị gián đoạn. Giữ nguyên biểu mẫu, kiểm tra kết nối mạng rồi bấm Gửi tác phẩm để thử lại.": ["The connection was interrupted. Keep this form open, check your connection, then click Submit artwork to try again.", "La connexion a été interrompue. Gardez ce formulaire ouvert, vérifiez votre connexion et cliquez sur Soumettre une œuvre pour réessayer."],
   "Bạn vẫn có thể gửi tác phẩm với giá USD đã nhập; tỷ giá chỉ dùng để tham khảo giá VND.": ["You can still submit your artwork with the USD prices entered; the exchange rate is only used for the VND estimate.", "Vous pouvez toujours envoyer votre œuvre avec les prix saisis en USD ; le taux de change sert uniquement à l’estimation en VND."],
-  "Ảnh tối đa 40 megapixel và 20.000 pixel mỗi chiều.": ["Images are limited to 40 megapixels and 20,000 pixels per side.", "Les images sont limitées à 40 mégapixels et 20 000 pixels par côté."]
+  "Ảnh tối đa 40 megapixel và 20.000 pixel mỗi chiều.": ["Images are limited to 40 megapixels and 20,000 pixels per side.", "Les images sont limitées à 40 mégapixels et 20 000 pixels par côté."],
+  "Mã ảnh:": ["Photo code:", "Code photo :"],
+  "Tìm ảnh theo tên, mã ảnh hoặc địa điểm": ["Search photos by title, code or location", "Rechercher par titre, code photo ou lieu"],
+  "Tìm ảnh, mã ảnh, địa điểm…": ["Photo, code, location…", "Photo, code, lieu…"],
+  "Tên ảnh, mã ảnh hoặc tác giả…": ["Photo title, code or photographer…", "Titre, code photo ou photographe…"]
 }
