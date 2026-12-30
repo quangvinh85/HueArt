@@ -1712,10 +1712,6 @@
     "For photographers",
     "Pour les photographes"
   ],
-  "Cộng tác bán ảnh cùng CLB Nhiếp ảnh Đặng Huy Trứ": [
-    "Sell photographs with Đặng Huy Trứ Photography Club",
-    "Vendez vos photographies avec le club photographique Đặng Huy Trứ"
-  ],
   "Gửi ảnh của bạn để được xét duyệt và trao đổi cơ hội hợp tác bán ảnh. Điều kiện hợp tác và phân chia doanh thu sẽ được hai bên thống nhất trước khi đăng bán.": [
     "Submit your photos for review and discuss selling them with NHIẾP ẢNH NGHỆ THUẬT HUẾ. Partnership and revenue-sharing terms will be agreed before publication.",
     "Proposez vos photos pour examen et discutez de leur vente avec NHIẾP ẢNH NGHỆ THUẬT HUẾ. Les conditions du partenariat et du partage des revenus seront convenues avant publication."
@@ -1763,10 +1759,6 @@
   "Vui lòng nhập tên tác phẩm và tác giả hợp lệ.": [
     "Please enter a valid photo title and photographer name.",
     "Veuillez saisir un titre et un nom d’auteur valides."
-  ],
-  "Gửi ảnh của bạn để được xét duyệt và cộng tác bán ảnh cùng CLB Nhiếp ảnh Đặng Huy Trứ. Xem rõ tỷ lệ phân chia doanh thu bên dưới trước khi gửi.": [
-    "Submit your photographs for review and sale with Đặng Huy Trứ Photography Club. Review the revenue split below before submitting.",
-    "Proposez vos photographies pour examen et vente avec le club photographique Đặng Huy Trứ. Consultez le partage des revenus ci-dessous."
   ],
   "Phân chia doanh thu bán ảnh": [
     "Photo sales revenue sharing",
@@ -2706,5 +2698,14 @@
   "Tìm ảnh, mã ảnh, địa điểm…": ["Photo, code, location…", "Photo, code, lieu…"],
   "Tên ảnh, mã ảnh hoặc tác giả…": ["Photo title, code or photographer…", "Titre, code photo ou photographe…"],
   "Mọi chi tiết xin Liên hệ": ["For further details, please contact us", "Pour tout renseignement, contactez-nous"],
-  "Zalo: +84 778 480 911": ["Zalo: +84 778 480 911", "Zalo : +84 778 480 911"]
+  "Zalo: +84 778 480 911": ["Zalo: +84 778 480 911", "Zalo : +84 778 480 911"],
+  "Website là không gian chung của giới yêu nghệ thuật nhiếp ảnh, hướng đến những mục tiêu:": ["This website is a shared space for lovers of photographic art, with the following aims:", "Ce site est un espace commun pour les amateurs d’art photographique, avec les objectifs suivants :"],
+  "Trưng bày và quảng bá tác phẩm:": ["Exhibit and promote photographic works:", "Exposer et promouvoir les œuvres :"],
+  "Tạo không gian giới thiệu những tác phẩm nhiếp ảnh có giá trị nghệ thuật, văn hóa và đời sống đến với công chúng trong và ngoài nước.": ["Provide a space to present photographs of artistic, cultural and everyday value to audiences in Vietnam and abroad.", "Offrir un espace de présentation d’œuvres photographiques à valeur artistique, culturelle et humaine au public vietnamien et international."],
+  "Trao đổi, mua bán ảnh nghệ thuật:": ["Exchange, buy and sell fine-art photographs:", "Échanger, acheter et vendre des photographies d’art :"],
+  "Tạo điều kiện để các tác phẩm được tiếp cận khách hàng, khai thác giá trị kinh tế từ thành quả sáng tạo, thêm nguồn thu nhập cho các nhiếp ảnh gia.": ["Help photographic works reach customers, create economic value from creative achievements and provide photographers with an additional source of income.", "Permettre aux œuvres de rencontrer leur clientèle, valoriser économiquement la création et offrir aux photographes une source de revenus supplémentaire."],
+  "Góp phần quảng bá hình ảnh Việt Nam đến với bạn bè quốc tế:": ["Help share the image of Vietnam with international friends:", "Faire découvrir le Vietnam à nos amis du monde entier :"],
+  "Giới thiệu vẻ đẹp đất nước, con người, di sản văn hóa và những giá trị đặc sắc của các vùng miền thông qua ngôn ngữ nhiếp ảnh.": ["Showcase the beauty of Vietnam, its people, cultural heritage and distinctive regional values through the language of photography.", "Présenter la beauté du pays, ses habitants, son patrimoine culturel et les richesses de ses régions à travers le langage photographique."],
+  "Gửi ảnh của bạn để cộng tác cùng chúng tôi. Xem rõ tỷ lệ phân chia doanh thu bên dưới trước khi gửi.": ["Submit your photographs to collaborate with us. Review the revenue split below before submitting.", "Proposez vos photographies pour collaborer avec nous. Consultez le partage des revenus ci-dessous avant l’envoi."],
+  "Giá bán ảnh tùy Quý vị ấn định.": ["You set the selling price of your photographs.", "Vous fixez le prix de vente de vos photographies."]
 }

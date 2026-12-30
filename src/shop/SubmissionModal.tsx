@@ -92,7 +92,19 @@ export default function SubmissionModal({
       event.preventDefault();
       void submit();
     }}>
-      <div className="submission-collab-intro"><span className="shop-eyebrow">{tr("Dành cho nhiếp ảnh gia")}</span><h3>{tr("Cộng tác bán ảnh cùng CLB Nhiếp ảnh Đặng Huy Trứ")}</h3><p>{tr("Gửi ảnh của bạn để được xét duyệt và cộng tác bán ảnh cùng CLB Nhiếp ảnh Đặng Huy Trứ. Xem rõ tỷ lệ phân chia doanh thu bên dưới trước khi gửi.")}</p></div>
+      <section className="submission-collab-intro" aria-labelledby="submission-collab-title">
+        <h3 id="submission-collab-title">{tr('Dành cho nhiếp ảnh gia')}</h3>
+        <p>{tr('Website là không gian chung của giới yêu nghệ thuật nhiếp ảnh, hướng đến những mục tiêu:')}</p>
+        <ul className="submission-collab-goals">
+          <li><strong>{tr('Trưng bày và quảng bá tác phẩm:')}</strong>{' '}{tr('Tạo không gian giới thiệu những tác phẩm nhiếp ảnh có giá trị nghệ thuật, văn hóa và đời sống đến với công chúng trong và ngoài nước.')}</li>
+          <li><strong>{tr('Trao đổi, mua bán ảnh nghệ thuật:')}</strong>{' '}{tr('Tạo điều kiện để các tác phẩm được tiếp cận khách hàng, khai thác giá trị kinh tế từ thành quả sáng tạo, thêm nguồn thu nhập cho các nhiếp ảnh gia.')}</li>
+          <li><strong>{tr('Góp phần quảng bá hình ảnh Việt Nam đến với bạn bè quốc tế:')}</strong>{' '}{tr('Giới thiệu vẻ đẹp đất nước, con người, di sản văn hóa và những giá trị đặc sắc của các vùng miền thông qua ngôn ngữ nhiếp ảnh.')}</li>
+        </ul>
+        <div className="submission-collab-invitation">
+          <p>{tr('Gửi ảnh của bạn để cộng tác cùng chúng tôi. Xem rõ tỷ lệ phân chia doanh thu bên dưới trước khi gửi.')}</p>
+          <p className="submission-collab-pricing">{tr('Giá bán ảnh tùy Quý vị ấn định.')}</p>
+        </div>
+      </section>
       <section className="submission-revenue-policy" aria-labelledby="submission-revenue-title"><h3 id="submission-revenue-title">{tr('Phân chia doanh thu bán ảnh')}</h3><p><strong>{tr('Tác giả nhận {0}%',REVENUE_POLICY.photographerPercent)}</strong><span>{tr('Phí quản lý website {0}%',REVENUE_POLICY.administrationPercent)}</span></p></section>
       <ImageUploadField image={image} busy={busy} title={fields.title}/>
       <div className="submission-fields"><label>{tr("Tên tác phẩm (Tiếng Việt) *")}<input required minLength={2} maxLength={160} value={fields.title} disabled={busy} onChange={event => change('title', event.target.value)} /></label><label>{tr("Tên tiếng Anh (không bắt buộc)")}<input maxLength={160} value={fields.titleEn} disabled={busy} onChange={event => change('titleEn', event.target.value)} /></label><label>{tr("Tên tiếng Pháp (không bắt buộc)")}<input maxLength={160} value={fields.titleFr} disabled={busy} onChange={event => change('titleFr', event.target.value)} /></label><label>{tr("Thuộc bộ sưu tập")}<select value={fields.collection} disabled={busy} onChange={event => change('collection', event.target.value)}><option value="imperial-echoes">{tr("Di sản Huế")}</option><option value="perfume-river">{tr("Sông nước")}</option><option value="living-traditions">{tr("Đời sống")}</option><option value="poetic-monochrome">{tr("Ảnh đen trắng")}</option></select></label><label>{tr("Họ tên tác giả *")}<input required autoComplete="name" minLength={2} maxLength={100} value={fields.authorName} disabled={busy} onChange={event => change('authorName', event.target.value)} /></label><label>{tr("Số điện thoại liên hệ *")}<input required autoComplete="tel" type="tel" minLength={7} maxLength={30} value={fields.authorPhone} disabled={busy} onChange={event => change('authorPhone', event.target.value)} /></label><label>{tr("Email (không bắt buộc)")}<input autoComplete="email" type="email" maxLength={150} value={fields.authorEmail} disabled={busy} onChange={event => change('authorEmail', event.target.value)} /></label><label>{tr("Địa điểm chụp")}<input maxLength={200} value={fields.location} disabled={busy} onChange={event => change('location', event.target.value)} /></label></div>
