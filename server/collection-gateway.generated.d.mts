@@ -1,0 +1,1 @@
+export {collectionGateway} from './collectionGateway';

@@ -24,7 +24,7 @@ function fixture(){
   if(path==='/api/admin/submissions/'+id&&init.method==='PATCH')return Response.json({...rows[0],status:JSON.parse(new TextDecoder().decode(init.body)).status});
   throw new Error('Unexpected route');
  };
- const metadata={submissionKey:crypto.randomUUID(),title:'Ảnh thử',authorName:'Tác giả riêng tư',authorPhone:'0901234567',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:current.version};
+ const metadata={collection:'imperial-echoes',submissionKey:crypto.randomUUID(),title:'Ảnh thử',authorName:'Tác giả riêng tư',authorPhone:'0901234567',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:current.version};
  function request(path,method='GET',body,headers={}){return revenueGateway(new Request(origin+path,{method,headers:{Origin:origin,Cookie:'__Host-hueart_admin='+('ab'.repeat(32)),...headers},...(body?{body}:{})}),config,send,operations);}
  function upload(changes={},headers={}){const form=new FormData();form.append('image',new File([new Uint8Array([255,216,255,100])],'photo.jpg',{type:'image/jpeg'}));form.append('metadata',JSON.stringify({...metadata,...changes}));return request('/api/submissions','POST',form,headers);}
  return {files,rows,calls,state,request,upload,metadata,reads:()=>reads};

@@ -1,13 +1,9 @@
+import type {ArtworkCollection} from '../shop/collections';
 import { Language } from '../i18n/translations';
 
 export type Orientation = 'landscape' | 'portrait' | 'panoramic';
 
-export type Collection =
-  | 'all'
-  | 'imperial-echoes'
-  | 'perfume-river'
-  | 'living-traditions'
-  | 'poetic-monochrome';
+export type Collection = 'all' | ArtworkCollection;
 
 export interface CameraMetadata {
   camera: string;
@@ -26,7 +22,7 @@ export interface Artwork {
   stories: Record<Language, string>;
   historicalNotes: Record<Language, string>;
   locations: Record<Language, string>;
-  collection: 'imperial-echoes' | 'perfume-river' | 'living-traditions' | 'poetic-monochrome';
+  collection: ArtworkCollection;
   year: number;
   orientation: Orientation;
   aspectRatio: string;
