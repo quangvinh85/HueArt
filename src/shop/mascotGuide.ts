@@ -83,6 +83,8 @@ export function guideReply(message:string,language:Language,artworks:Artwork[],p
  if(/ban quyen|quyen tac gia|quang cao|copyright|rights|droit|publicitaire/.test(q)&&!priceQuery)return reply('rights');
  if(/\b(thanh toan|chuyen khoan|vietqr|tra tien|payment|pay|paiement|payer)\b/.test(q))return reply('payment');
  if(/giao hang|van chuyen|kich thuoc|kho anh|khung|shipping|delivery|size|frame|livraison|taille|cadre/.test(q))return reply('shipping');
+ const generic=/^(tim anh phu hop|tim anh|goi y anh|chon anh|find photos|recommend photos|chercher une photo)$/.test(q);
+ if(generic)return reply('search',artworks.length?c.search:c.loading,artworks.slice(0,3).map(art=>art.id));
  const found=findArtworks(q,artworks);
  if(priceQuery){
   const ids=found.length?found.map(art=>art.id):previous?.artworkIds.filter(id=>artworks.some(art=>art.id===id))||[];
@@ -93,8 +95,6 @@ export function guideReply(message:string,language:Language,artworks:Artwork[],p
  if(/mua|dat anh|dat hang|gio hang|buy|order|cart|acheter|commander|panier/.test(q))return reply('buy');
  if(search||previous?.topic==='search'){
   if(!artworks.length)return reply('search',c.loading);
-  const generic=/^(tim anh phu hop|tim anh|goi y anh|chon anh|find photos|recommend photos|chercher une photo)$/.test(q);
-  if(generic)return reply('search',c.search,artworks.slice(0,3).map(art=>art.id));
   return reply('search',c.notFound);
  }
  return reply('unknown');

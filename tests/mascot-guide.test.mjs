@@ -39,6 +39,8 @@ test('price follow-ups keep artwork context and never fabricate a missing photo'
 
 test('generic recommendations are bounded and empty or unmatched catalogues remain explicit',()=>{
  assert.equal(guideReply('Tìm ảnh phù hợp','vi',catalog).artworkIds.length,3);
+ const withPlaceNoise=catalog.map((art,i)=>i===0?{...art,locations:{vi:'Phú Vang',en:'Phu Vang',fr:'Phu Vang'}}:art);
+ assert.deepEqual(guideReply('Tìm ảnh phù hợp','vi',withPlaceNoise).artworkIds,catalog.slice(0,3).map(art=>art.id));
  for(const [lang,q]of [['en','Find photos'],['fr','Chercher une photo']])assert.equal(guideReply(q,lang,catalog).artworkIds.length,3);
  assert.equal(guideReply('Tìm ảnh rừng tuyết Bắc Cực','vi',catalog).artworkIds.length,0);
  const r=guideReply('Tìm ảnh','vi',[]);assert.equal(r.artworkIds.length,0);assert.match(r.text,/chưa tải xong/);
