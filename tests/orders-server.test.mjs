@@ -150,7 +150,7 @@ test('admin keeps its URL when the asset service canonicalizes /index.html', asy
 test('submission stores a private image once and permits admin review only', async () => {
   const f=fixture();
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jvhoAAAAASUVORK5CYII=','base64');
-  const metadata={submissionKey:crypto.randomUUID(),title:'Huế trong tôi',titleEn:'My Hue',titleFr:'Mon Hué',authorName:'Tác giả An',authorPhone:'0901234567',authorEmail:'',collection:'imperial-echoes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3'};
+  const metadata={submissionKey:crypto.randomUUID(),title:'Huế trong tôi',titleEn:'My Hue',titleFr:'Mon Hué',authorName:'Tác giả An',authorPhone:'0901234567',authorEmail:'',collection:'landscapes',rightsConfirmed:true,revenueTermsAccepted:true,revenueTermsVersion:'2026-11-29-v3'};
   const upload=async(bytes=png)=>{
     const form=new FormData();form.append('image',new File([bytes],'photo.png',{type:'image/png'}));addPreviews(form);form.append('metadata',JSON.stringify(metadata));
     return worker.fetch(new Request(origin+'/api/submissions',{method:'POST',headers:{Origin:origin},body:form}),f.env);
@@ -159,7 +159,7 @@ test('submission stores a private image once and permits admin review only', asy
   const retry=await upload();assert.equal(retry.status,200);assert.equal((await retry.json()).reference,first.reference);
   assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS count FROM artwork_submissions').get().count,1);
   assert.equal((await f.request('/api/admin/submissions')).status,401);
-  const listed=await f.request('/api/admin/submissions',{headers:owner});assert.equal(listed.status,200);assert.equal(listed.data.submissions[0].titleFr,'Mon Hué');
+  const listed=await f.request('/api/admin/submissions',{headers:owner});assert.equal(listed.status,200);assert.equal(listed.data.submissions[0].titleFr,'Mon Hué');assert.equal(listed.data.submissions[0].collection,'landscapes');
   const submission=listed.data.submissions[0];
   assert.equal((await f.request(submission.imageUrl)).status,401);
   const image=await worker.fetch(new Request(origin+submission.imageUrl.replace('/image','/original'),{headers:owner}),f.env);assert.equal(image.status,200);assert.equal(image.headers.get('Content-Type'),'image/png');

@@ -1,3 +1,4 @@
+import {ARTWORK_COLLECTIONS} from './collections';
 import {defaultHomepageSettings,type HomepageSettings} from './homepageTypes';
 import {matchesArtworkSearch} from './artworkSearch';
 import {artworkCode} from './artworkCode';
@@ -23,7 +24,7 @@ const SubmissionModal = lazy(() => import('./SubmissionModal'));
 const PaymentReceipt = lazy(()=>import('./PaymentReceipt'));
 const CART_KEY = 'hueart_simple_cart_v1';
 const CONTACT_EMAIL = 'vinhhuong119@gmail.com';
-const categories = [['all', 'Tất cả ảnh'], ['imperial-echoes', 'Di sản Huế'], ['perfume-river', 'Sông nước'], ['living-traditions', 'Đời sống'], ['poetic-monochrome', 'Ảnh đen trắng']];
+const categories = [['all', 'Tất cả ảnh'], ...ARTWORK_COLLECTIONS];
 const icons = [ShieldCheck, FileImage, Frame];
 const emptyCustomer: Customer = {
   name: '',

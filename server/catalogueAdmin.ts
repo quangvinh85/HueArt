@@ -1,7 +1,7 @@
+import {isArtworkCollection} from '../src/shop/collections';
 import { ApiError } from './orders';
 import { getCatalogueEntries } from './catalogue';
 
-const collections = ['imperial-echoes','perfume-river','living-traditions','poetic-monochrome'];
 const text = (value:unknown,max:number) => typeof value==='string'?value.trim().slice(0,max):'';
 export async function catalogueAdmin(request:Request,env:any,data?:any):Promise<Response>{
   const url=new URL(request.url);
@@ -25,7 +25,7 @@ export async function catalogueAdmin(request:Request,env:any,data?:any):Promise<
   if(data.action==='trash')deletedAt=new Date().toISOString();
   else if(data.action==='restore')deletedAt=null;
   else if(data.action==='save'){
-    if(typeof data.hidden!=='boolean'||!collections.includes(data.collection))throw new ApiError(400,'Thông tin tác phẩm không hợp lệ.');
+    if(typeof data.hidden!=='boolean'||!isArtworkCollection(data.collection))throw new ApiError(400,'Thông tin tác phẩm không hợp lệ.');
     const titles={vi:text(data.titles?.vi,160),en:text(data.titles?.en,160),fr:text(data.titles?.fr,160)};
     if(titles.vi.length<2)throw new ApiError(400,'Vui lòng nhập tên tác phẩm.');
     titles.en||=titles.vi;titles.fr||=titles.vi;

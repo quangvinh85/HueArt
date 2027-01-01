@@ -1,3 +1,5 @@
+import {collectionStore,legacyCollection} from './collectionStore';
+import {isArtworkCollection} from '../src/shop/collections';
 import {get,put} from '@vercel/blob';
 import {createHash} from 'node:crypto';
 import {proxyApi,type VercelBackendConfig} from './vercelProxy';
@@ -39,14 +41,16 @@ export async function revenueGateway(request:Request,config:Config,send:typeof f
    if(data.revenueTermsAccepted!==true)throw new ApiError(400,'Vui lòng đồng ý tác giả nhận 70% và phí quản lý 30% trước khi gửi.');
    if(data.revenueTermsVersion!==REVENUE_POLICY.version)throw new ApiError(409,'Điều kiện cộng tác đã thay đổi. Vui lòng tải lại biểu mẫu để đọc và xác nhận.');
    if(typeof data.submissionKey!=='string'||!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(data.submissionKey)||!(form.get('image') instanceof File))throw new ApiError(400,'Thông tin tác phẩm không hợp lệ.');
+   if(!isArtworkCollection(data.collection))throw new ApiError(400,'Vui lòng chọn bộ sưu tập.');
    const acceptedAt=new Date().toISOString(),submissionHash=createHash('sha256').update(data.submissionKey).digest('hex');
    await immutable(activation,{version:REVENUE_POLICY.version,startedAt:acceptedAt},stored=>stored.version===REVENUE_POLICY.version&&Number.isFinite(Date.parse(stored.startedAt)));
-   // Only the old worker's protocol field is adapted. It must not be used as the
-   // authoritative financial consent for new Vercel submissions.
-   form.set('metadata',JSON.stringify({...data,revenueTermsVersion:config.backendRevenueVersion||'2026-11-07-v2'}));
+   // Adapt the old worker's transport fields. The separate receipts remain
+   // authoritative for financial consent and the selected collection.
+   form.set('metadata',JSON.stringify({...data,collection:legacyCollection(data.collection),revenueTermsVersion:config.backendRevenueVersion||'2026-11-07-v2'}));
    const headers=new Headers(request.headers);headers.delete('Content-Type');headers.delete('Content-Length');
    const response=await proxyApi(new Request(request.url,{method:'POST',headers,body:form}),config,send);if(!response.ok)return response;
    const receipt=await response.clone().json();if(!reference.test(receipt.reference))throw new Error('Invalid upload receipt');
+   await collectionStore(config,operations).submitted(receipt.reference,submissionHash,data.collection,Boolean(await read(prefix+receipt.reference+'.json')));
    const canonical={reference:receipt.reference,submissionHash,...REVENUE_POLICY,acceptedAt};
    await immutable(prefix+receipt.reference+'.json',canonical,stored=>stored.reference===receipt.reference&&stored.submissionHash===submissionHash&&stored.version===REVENUE_POLICY.version);
    return response;
@@ -62,7 +66,7 @@ export async function revenueGateway(request:Request,config:Config,send:typeof f
    if(active&&Date.parse(row.createdAt)>=Date.parse(active.startedAt)&&row.revenueTerms?.version!==REVENUE_POLICY.version)return {...row,revenueTerms:null,revenueTermsPending:true};
    return row;
   }
-  if(list)return json({...payload,submissions:await Promise.all(payload.submissions.map(decorate))});
+  if(list){const entries=await collectionStore(config,operations).entries();return json({...payload,submissions:await Promise.all(payload.submissions.map(async(row:any)=>({...await decorate(row),collection:entries[row.reference]?.collection||row.collection})))});}
   if(request.headers.get('Origin')!==url.origin)throw new ApiError(403,'Vui lòng dùng trang quản trị.');
   const id=url.pathname.split('/').at(-1),row=payload.submissions.find((item:any)=>item.id===id);
   if(!row)throw new ApiError(404,'Hồ sơ không còn trong danh sách quản trị. Vui lòng tải lại.');

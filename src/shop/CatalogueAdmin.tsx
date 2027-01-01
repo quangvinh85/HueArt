@@ -1,3 +1,4 @@
+import {ARTWORK_COLLECTIONS} from './collections';
 import {lazy,Suspense,useCallback,useEffect,useRef,useState} from 'react';
 import {Eye,EyeOff,ImageIcon,ImagePlus,RefreshCw,Search,Trash2,Undo2} from 'lucide-react';
 import type {Artwork} from '../types';
@@ -12,7 +13,7 @@ const CataloguePricesModal=lazy(()=>import('./CataloguePricesModal'));
 
 type Entry={artwork:Artwork;source:string;hidden:boolean;deleted:boolean;version:number};
 type Result={items:Entry[];total:number;page:number;pageSize:number;stats:{total:number;visible:number;hidden:number;trash:number}};
-const collections=[['imperial-echoes','Di sản Huế'],['perfume-river','Sông nước'],['living-traditions','Đời sống'],['poetic-monochrome','Ảnh đen trắng']];
+const collections=ARTWORK_COLLECTIONS;
 const notifyCatalogue=()=>{try{localStorage.setItem('hueart_catalog_updated',String(Date.now()));}catch{}};
 function previewSource(item:Entry){return item.source!=='original'&&(item.hidden||item.deleted)?`/api/admin/submissions/${item.artwork.id.slice(11)}/image`:item.artwork.imageUrl;}
 
@@ -34,8 +35,8 @@ export default function CatalogueAdmin(){
  const mutate=async(item:Entry,action:'save'|'trash'|'restore')=>{
   if(saving)return;setSaving(true);setError('');
   try{
-   await requestApi(`/api/admin/catalog/${item.artwork.id}`,{method:'PATCH',body:JSON.stringify({version:item.version,action,hidden:item.hidden,titles:item.artwork.titles,locations:item.artwork.locations,stories:item.artwork.stories,photographer:item.artwork.photographer||'',collection:item.artwork.collection})});
-   notifyCatalogue();setSelected(null);setConfirmTrash(false);setNotice(tr(action==='trash'?'Đã chuyển ảnh vào thùng rác.':action==='restore'?'Đã khôi phục ảnh.':'Đã lưu thông tin ảnh.'));await load();
+   const saved=await requestApi<{collectionSaved?:boolean;error?:string}>(`/api/admin/catalog/${item.artwork.id}`,{method:'PATCH',body:JSON.stringify({version:item.version,action,hidden:item.hidden,titles:item.artwork.titles,locations:item.artwork.locations,stories:item.artwork.stories,photographer:item.artwork.photographer||'',collection:item.artwork.collection})});
+   notifyCatalogue();setSelected(null);setConfirmTrash(false);setNotice(tr(action==='trash'?'Đã chuyển ảnh vào thùng rác.':action==='restore'?'Đã khôi phục ảnh.':'Đã lưu thông tin ảnh.'));await load();if(saved.collectionSaved===false){setNotice('');setError(saved.error||'Chưa lưu được bộ sưu tập. Vui lòng mở lại ảnh để thử lại.');}
   }catch(e){setError(e instanceof Error?e.message:tr('Không lưu được tác phẩm.'));}finally{setSaving(false);}
  };
  const changeText=(field:'titles'|'locations'|'stories',value:string)=>setSelected(item=>item?{...item,artwork:{...item.artwork,[field]:{...item.artwork[field],[editLanguage]:value}}}:null);
