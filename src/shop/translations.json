@@ -2711,5 +2711,105 @@
   "Góp phần quảng bá hình ảnh Việt Nam đến với bạn bè quốc tế:": ["Help share the image of Vietnam with international friends:", "Faire découvrir le Vietnam à nos amis du monde entier :"],
   "Giới thiệu vẻ đẹp đất nước, con người, di sản văn hóa và những giá trị đặc sắc của các vùng miền thông qua ngôn ngữ nhiếp ảnh.": ["Showcase the beauty of Vietnam, its people, cultural heritage and distinctive regional values through the language of photography.", "Présenter la beauté du pays, ses habitants, son patrimoine culturel et les richesses de ses régions à travers le langage photographique."],
   "Gửi ảnh của bạn để cộng tác cùng chúng tôi. Xem rõ tỷ lệ phân chia doanh thu bên dưới trước khi gửi.": ["Submit your photographs to collaborate with us. Review the revenue split below before submitting.", "Proposez vos photographies pour collaborer avec nous. Consultez le partage des revenus ci-dessous avant l’envoi."],
-  "Giá bán ảnh tùy Quý vị ấn định.": ["You set the selling price of your photographs.", "Vous fixez le prix de vente de vos photographies."]
+  "Giá bán ảnh tùy Quý vị ấn định.": ["You set the selling price of your photographs.", "Vous fixez le prix de vente de vos photographies."],
+  "Trợ lý Huế Art": [
+    "Hue Art guide",
+    "Guide Hué Art"
+  ],
+  "Xem bộ sưu tập": [
+    "Browse photographs",
+    "Voir les collections"
+  ],
+  "Mở giỏ hàng": [
+    "Open cart",
+    "Ouvrir le panier"
+  ],
+  "Liên hệ người bán": [
+    "Contact the seller",
+    "Contacter le vendeur"
+  ],
+  "Tôi muốn mua ảnh": [
+    "I want to buy a photo",
+    "Je veux acheter une photo"
+  ],
+  "Gửi tác phẩm thế nào?": [
+    "How do I submit artwork?",
+    "Comment soumettre une œuvre ?"
+  ],
+  "Tìm ảnh phù hợp": [
+    "Find photos",
+    "Chercher une photo"
+  ],
+  "Cách thanh toán": [
+    "How to pay",
+    "Comment payer"
+  ],
+  "Chào bạn! Mình giúp bạn chọn ảnh nhé?": [
+    "Hello! Can I help you choose a photograph?",
+    "Bonjour ! Je vous aide à choisir une photo ?"
+  ],
+  "Ẩn lời chào": [
+    "Dismiss greeting",
+    "Masquer le message"
+  ],
+  "Đóng hướng dẫn": [
+    "Close guide",
+    "Fermer le guide"
+  ],
+  "Trò chuyện với Ống Kính": [
+    "Chat with Lens",
+    "Discuter avec Objectif"
+  ],
+  "Hỏi Ống Kính": [
+    "Ask Lens",
+    "Demander à Objectif"
+  ],
+  "Ống Kính": [
+    "Lens",
+    "Objectif"
+  ],
+  "Hướng dẫn tự động · Huế Art Photo": [
+    "Automated guide · Hue Art Photo",
+    "Guide automatique · Hué Art Photo"
+  ],
+  "Cuộc trò chuyện hướng dẫn": [
+    "Website guide conversation",
+    "Conversation avec le guide"
+  ],
+  "Bạn": [
+    "You",
+    "Vous"
+  ],
+  "Ảnh này không còn trong danh mục hiện tại. Hãy xem bộ sưu tập mới nhất.": [
+    "This photograph is no longer in the current catalogue. Please browse the latest collection.",
+    "Cette photo ne figure plus dans le catalogue actuel. Consultez la collection à jour."
+  ],
+  "Câu hỏi gợi ý": [
+    "Suggested questions",
+    "Questions suggérées"
+  ],
+  "Câu hỏi của bạn": [
+    "Your question",
+    "Votre question"
+  ],
+  "Hỏi cách mua, gửi ảnh, hoặc nhập mã ảnh…": [
+    "Ask about buying, submitting or a photo code…",
+    "Achat, soumission ou code photo…"
+  ],
+  "Gửi câu hỏi": [
+    "Send question",
+    "Envoyer la question"
+  ],
+  "Hướng dẫn theo nội dung website · Chưa kết nối AI trò chuyện.": [
+    "Website guidance · AI chat is not connected.",
+    "Guide du site · IA conversationnelle non connectée."
+  ],
+  "Bật chuyển động mascot": [
+    "Resume mascot animation",
+    "Reprendre l’animation"
+  ],
+  "Tạm dừng chuyển động mascot": [
+    "Pause mascot animation",
+    "Mettre l’animation en pause"
+  ]
 }

@@ -1,3 +1,4 @@
+import type {GuideAction} from './mascotGuide';
 import {ARTWORK_COLLECTIONS} from './collections';
 import {defaultHomepageSettings,type HomepageSettings} from './homepageTypes';
 import {matchesArtworkSearch} from './artworkSearch';
@@ -20,6 +21,7 @@ import './shop.css';
 const CuratorModal = lazy(() => import('../components/CuratorModal').then(module => ({
   default: module.CuratorModal
 })));
+const MascotGuide = lazy(()=>import('./MascotGuideWidget'));
 const SubmissionModal = lazy(() => import('./SubmissionModal'));
 const PaymentReceipt = lazy(()=>import('./PaymentReceipt'));
 const CART_KEY = 'hueart_simple_cart_v1';
@@ -62,6 +64,7 @@ export default function Shop() {
     }
   });
   const [curatorOpen, setCuratorOpen] = useState(false);
+  const [guideOpen,setGuideOpen]=useState(false);
   const [submissionOpen, setSubmissionOpen] = useState(false);
   const [category, setCategory] = useState('all');
   const [search, setSearch] = useState('');
@@ -150,6 +153,12 @@ export default function Shop() {
     setSelected(available);
     setOptionId('high-resolution');
     setQuantity(1);
+  };
+  const guideAction=(action:GuideAction)=>{
+    if(action==='submit'){setSubmissionOpen(true);return;}
+    if(action==='cart'){setPanel('cart');return;}
+    if(action==='gallery'){setCategory('all');setSearch('');if(catalogueError||!artworks.length)void loadCatalogue();}
+    document.getElementById(action==='contact'?'contact':'gallery')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
   };
   const removeItem = (key: string) => setCart(items => items.filter(item => itemKey(item) !== key));
   const changeQuantity = (key: string, delta: number) => setCart(items => items.flatMap(item => {
@@ -279,7 +288,8 @@ export default function Shop() {
       </form>}
     </Modal>}
     <Suspense fallback={null}>{curatorOpen && <CuratorModal isOpen onClose={() => setCuratorOpen(false)} onSelectArtwork={openArtwork} />} {submissionOpen && <SubmissionModal onClose={() => setSubmissionOpen(false)} />}</Suspense>
-    <ChatDock hidden={Boolean(selected||panel||curatorOpen||submissionOpen)}/>
+    <Suspense fallback={null}><MascotGuide open={guideOpen} hidden={Boolean(selected||panel||curatorOpen||submissionOpen)} artworks={artworks} onOpen={()=>setGuideOpen(true)} onClose={()=>setGuideOpen(false)} onAction={guideAction} onSelectArtwork={openArtwork}/></Suspense>
+    <ChatDock hidden={Boolean(selected||panel||curatorOpen||submissionOpen||guideOpen)}/>
     {notice && <div className="shop-toast" role="status">{notice}</div>}
   </div></RateContext.Provider>;
 }
