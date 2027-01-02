@@ -18,3 +18,5 @@ public/images/previews/
 server/library-pricing-gateway.generated.mjs
 
 server/collection-gateway.generated.mjs
+
+server/photo-quality-gateway.generated.mjs

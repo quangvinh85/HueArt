@@ -1,4 +1,4 @@
-import { imagePreview, type ImageView } from './imagePreviews';
+import { imagePreview,imagePreviewFallback, type ImageView } from './imagePreviews';
 import { useState, useEffect, type ImgHTMLAttributes, type SyntheticEvent } from 'react';
 
 const stopImageAction = (event: SyntheticEvent) => event.preventDefault();
@@ -51,7 +51,7 @@ type ProtectedImageProps = Pick<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'al
 
 export function ProtectedImage({ className = '', view='card', src='', loading='lazy', ...props }: ProtectedImageProps) {
   const [failedSource,setFailedSource]=useState('');
-  const preview=failedSource===src?{src}:imagePreview(src,view);
+  const preview=failedSource===src?imagePreviewFallback(src,view):imagePreview(src,view);
   return <span className={`shop-protected-image ${className}`} data-protected-image onContextMenu={stopImageAction} onDragStart={stopImageAction}>
     <img {...props} {...preview} loading={loading} decoding="async" onError={()=>setFailedSource(src)} draggable={false} onContextMenu={stopImageAction} onDragStart={stopImageAction} />
   </span>;

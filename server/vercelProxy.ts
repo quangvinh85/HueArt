@@ -6,8 +6,8 @@ export const MAX_VERCEL_BODY=4*1024*1024;
 export async function proxyApi(request:Request,config:VercelBackendConfig,send:typeof fetch=fetch):Promise<Response>{
   const incoming=new URL(request.url);
   if(!allowedPath.test(incoming.pathname))return json('Không tìm thấy chức năng này.',404);
-  if(!['GET','POST','PATCH'].includes(request.method))return json('Phương thức không được hỗ trợ.',405);
-  const unsafe=request.method!=='GET';
+  if(!['GET','POST','PATCH'].includes(request.method)&&!(request.method==='HEAD'&&/^\/api\/catalog\/[0-9a-f-]{36}\/preview$/.test(incoming.pathname)))return json('Phương thức không được hỗ trợ.',405);
+  const unsafe=!['GET','HEAD'].includes(request.method);
   if(unsafe&&request.headers.get('Origin')!==incoming.origin)return json('Nguồn gửi yêu cầu không hợp lệ.',403);
   let backend:URL;
   try{

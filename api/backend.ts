@@ -39,6 +39,8 @@ export default async function handler(req:IncomingMessage & {body?:unknown},res:
       const cookies=denied.headers.getSetCookie();if(cookies.length)res.setHeader('Set-Cookie',cookies);
       res.end(await denied.text());return;
     }
+    const dispatch=async(incoming:Request)=>{
+    const publicUrl=new URL(incoming.url);
     const bannerRoute=/^\/api\/(?:homepage-settings|admin\/(?:homepage-settings|homepage-banners)|homepage-banners\/[0-9a-f-]{36})$/.test(publicUrl.pathname);
     const bannerResponse=process.env.HUEART_BANNERS_ENABLED==='true'&&bannerRoute
       ?await (await import('../server/banner-gateway.generated.mjs')).bannerGateway(incoming,{...backendConfig,blobToken:process.env.BLOB_READ_WRITE_TOKEN,prefix:process.env.VERCEL_ENV==='production'?'hueart-banners/production/':'hueart-banners/preview/'})
@@ -51,7 +53,10 @@ export default async function handler(req:IncomingMessage & {body?:unknown},res:
     const pricingResponse=pricingRoute?await (await import('../server/library-pricing-gateway.generated.mjs')).libraryPricingGateway(incoming,{...backendConfig,blobToken:process.env.BLOB_READ_WRITE_TOKEN}):null;
     const collectionRoute=incoming.method==='GET'&&(publicUrl.pathname==='/api/catalog'||publicUrl.pathname==='/api/admin/catalog')||incoming.method==='PATCH'&&/^\/api\/admin\/catalog\/[a-z0-9-]{1,100}$/.test(publicUrl.pathname);
     const collectionResponse=collectionRoute?await (await import('../server/collection-gateway.generated.mjs')).collectionGateway(incoming,{...backendConfig,blobToken:process.env.BLOB_READ_WRITE_TOKEN}):null;
-    const result=bannerResponse||notificationResponse||revenueResponse||pricingResponse||collectionResponse||await zaloConnect(incoming,backendConfig)||await proxyApi(incoming,backendConfig);
+    return bannerResponse||notificationResponse||revenueResponse||pricingResponse||collectionResponse||await zaloConnect(incoming,backendConfig)||await proxyApi(incoming,backendConfig);
+    };
+    const qualityRoute=publicUrl.pathname==='/api/submissions'&&incoming.method==='POST'||publicUrl.pathname==='/api/admin/artworks'&&incoming.method==='POST'||/^\/api\/catalog\/[0-9a-f-]{36}\/preview$/.test(publicUrl.pathname)&&publicUrl.searchParams.get('quality')==='high'||publicUrl.pathname.startsWith('/api/admin/photo-previews/');
+    const result=qualityRoute?await (await import('../server/photo-quality-gateway.generated.mjs')).photoQualityGateway(incoming,{...backendConfig,blobToken:process.env.BLOB_READ_WRITE_TOKEN},dispatch)||await dispatch(incoming):await dispatch(incoming);
     res.statusCode=result.status;
     result.headers.forEach((value,key)=>{if(key.toLowerCase()!=='set-cookie')res.setHeader(key,value);});
     const cookies=result.headers.getSetCookie();if(cookies.length)res.setHeader('Set-Cookie',cookies);
