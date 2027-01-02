@@ -57,8 +57,8 @@ test('storefront search finds photographers with accents, casing and extra space
  assert.equal(matchesArtworkSearch({...art,photographer:undefined},'unknown','vi'),false);assert.equal(matchesArtworkSearch(art,'','fr'),true);
 });
 
-test('new artwork uploads default to 100, 50 and 30 USD without changing historical fallback prices',()=>{
- assert.deepEqual(parseArtworkPriceDraft(newArtworkPriceDraft()),{copyright:10000,'high-resolution':5000,'framed-print':3000});
+test('new artwork uploads default to 40, 30 and 20 USD without changing historical fallback prices',()=>{
+ assert.deepEqual(parseArtworkPriceDraft(newArtworkPriceDraft()),{copyright:4000,'high-resolution':3000,'framed-print':2000});
 });
 
 test('library price edits convert decimal USD to exact cents and reject invalid money',()=>{
