@@ -365,3 +365,15 @@
 
 .shop-open-large-photo .shop-protected-image img { height:auto; max-height:450px; }
 @media(max-width:760px) { .shop-open-large-photo .shop-protected-image img { max-height:240px; } }
+
+.admin-upload-item { min-width:0; padding:16px; border:1px solid #363b44; border-radius:6px; background:#0d1014; }
+.admin-upload-item > header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.admin-upload-item > header > strong { min-width:0; overflow-wrap:anywhere; }
+.admin-upload-item > header > strong > span { color:#a8afb9; font-size:12px; font-weight:400; }
+.admin-upload-item > fieldset { display:grid; gap:16px; min-width:0; margin:0; padding:0; border:0; }
+.admin-upload-item > fieldset:disabled { opacity:.65; }
+.admin-upload-preview { margin-bottom:16px; }
+.admin-upload-preview .shop-protected-image img { height:160px; width:100%; object-fit:contain; }
+.admin-upload-saved { display:inline-flex; align-items:center; gap:5px; color:#8cdbad; white-space:nowrap; }
+.admin-upload-count { margin:0; color:#d9bf94; }
+@media(max-width:520px) { .admin-upload-item { padding:12px; } .admin-upload-item > header { align-items:flex-start; } }

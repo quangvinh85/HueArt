@@ -46,3 +46,8 @@ for(const component of [<SubmissionModal onClose={()=>{}}/>,<AdminUploadModal on
  const defaults=[...html.matchAll(/<input[^>]*type="number"[^>]*value="([^"]*)"/g)].map(match=>match[1]);
  assert.deepEqual(defaults,['40','30','20'],'public and admin uploads start with the requested USD defaults');
 }
+language='en';
+const batchHtml=renderToStaticMarkup(<LanguageProvider><AdminUploadModal onClose={()=>{}} onUploaded={()=>{}}/></LanguageProvider>);
+assert.match(batchHtml,/type="file"[^>]*multiple=""/);
+assert.match(batchHtml,/Choose up to 5 photos/);
+assert.match(batchHtml,/permission to sell all selected photos/);

@@ -2872,6 +2872,17 @@
     "Could not read the original photo. Please try again.",
     "Impossible de lire la photo originale. Réessayez."
   ],
+  "Chọn tối đa 5 ảnh hoặc kéo thả vào đây": ["Choose up to 5 photos or drop them here", "Choisissez jusqu’à 5 photos ou déposez-les ici"],
+  "JPG, PNG, WebP · Tối đa {0} MB mỗi ảnh": ["JPG, PNG, WebP · Up to {0} MB per photo", "JPG, PNG, WebP · {0} Mo maximum par photo"],
+  "Mỗi lần chọn tối đa 5 ảnh. Vui lòng chọn lại.": ["Select no more than 5 photos in total. Please choose again.", "Sélectionnez au maximum 5 photos au total. Veuillez réessayer."],
+  "Đã chọn {0}/5 ảnh. Mỗi ảnh có tên, thông tin và giá riêng.": ["{0}/5 photos selected. Each photo has its own title, details and prices.", "{0}/5 photos sélectionnées. Chaque photo a son titre, ses informations et ses prix."],
+  "Ảnh {0}": ["Photo {0}", "Photo {0}"],
+  "Bỏ ảnh {0} khỏi danh sách": ["Remove photo {0} from the list", "Retirer la photo {0} de la liste"],
+  "Bỏ ảnh": ["Remove photo", "Retirer la photo"],
+  "Tôi là tác giả hoặc được phép đăng bán tất cả ảnh đã chọn.": ["I am the author or have permission to sell all selected photos.", "Je suis l’auteur ou j’ai l’autorisation de vendre toutes les photos sélectionnées."],
+  "Vui lòng chọn ảnh hợp lệ và chờ tạo ảnh xem trước cho tất cả ảnh.": ["Choose valid photos and wait until all previews are ready.", "Choisissez des photos valides et attendez que tous les aperçus soient prêts."],
+  "Đã lưu {0}/{1} ảnh. Ảnh đã lưu sẽ không gửi lại; kiểm tra ảnh báo lỗi rồi bấm lưu lại.": ["Saved {0}/{1} photos. Saved photos will not be sent again; check failed photos and save again.", "{0}/{1} photos enregistrées. Elles ne seront pas renvoyées ; vérifiez les erreurs puis réessayez."],
+  "Chưa xác nhận được ảnh đã lưu. Bấm lưu lại để kiểm tra, không chọn lại ảnh.": ["The save could not be confirmed. Press save again to check, keeping the selected photo.", "L’enregistrement n’a pas pu être confirmé. Réessayez sans sélectionner à nouveau la photo."],
   "Chưa tạo được ảnh xem trước. Ảnh gốc vẫn được giữ nguyên; vui lòng thử lại.": [
     "Could not generate the preview. The original photo is unchanged; please try again.",
     "Impossible de créer l’aperçu. La photo originale reste intacte ; réessayez."
