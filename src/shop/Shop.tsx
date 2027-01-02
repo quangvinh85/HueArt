@@ -10,7 +10,7 @@ import {defaultPaymentSettings,type PaymentSettings,type PaymentMethod,vnd} from
 import LanguageSwitcher from './LanguageSwitcher';
 import { useShopLanguage } from './language';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, FileImage, Frame, Mail, MapPin, Minus, Plus, Search, Sparkles, Camera, ShieldCheck, ShoppingBag, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowRight, ZoomIn, FileImage, Frame, Mail, MapPin, Minus, Plus, Search, Sparkles, Camera, ShieldCheck, ShoppingBag, Trash2 } from 'lucide-react';
 import { ARTWORKS } from '../data/artworks';
 import type { Artwork } from '../types';
 import { SALE_OPTIONS, priceCents, startingPriceCents, addItem, cartTotal, getOption, itemKey, itemTotal, restoreCart, type Customer, type SaleOptionId, type ShopItem } from './catalog';
@@ -70,6 +70,8 @@ export default function Shop() {
   const [search, setSearch] = useState('');
   const [visibleCount,setVisibleCount]=useState(12);
   const [selected, setSelected] = useState<Artwork | null>(null);
+  const [zoomed,setZoomed]=useState<Artwork|null>(null);
+  useEffect(()=>{if(!zoomed)return;const close=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.preventDefault();setZoomed(null);}};document.addEventListener('keydown',close);return()=>document.removeEventListener('keydown',close);},[zoomed]);
   const [optionId, setOptionId] = useState<SaleOptionId>('high-resolution');
   const [quantity, setQuantity] = useState(1);
   const [panel, setPanel] = useState<'cart' | 'checkout' | null>(null);
@@ -227,8 +229,8 @@ export default function Shop() {
     </main>
 
     <footer id="contact" className="shop-footer"><div className="shop-container shop-footer-grid"><div><span className="shop-eyebrow">{tr("Huế · Việt Nam")}</span><h2>NHIẾP ẢNH<br />NGHỆ THUẬT HUẾ</h2><p>{tr("Ảnh đẹp để ngắm, lưu giữ và mang về.")}</p><p>{tr("© Ảnh xem trước có bản quyền. Vui lòng không sao chép hoặc sử dụng khi chưa được phép.")}</p></div><div><h3>{tr("Mọi chi tiết xin Liên hệ")}</h3><a href={`mailto:${CONTACT_EMAIL}`} target="_blank" rel="noopener noreferrer"><Mail size={16} />{CONTACT_EMAIL}</a><a href="https://zalo.me/0778480911" target="_blank" rel="noopener noreferrer">{tr("Zalo: +84 778 480 911")}</a></div><div><h3>{tr("Thông tin mua hàng")}</h3><p>{tr("Gửi đơn trực tiếp, không cần tài khoản email. Người bán liên hệ xác nhận và thống nhất cách giao file.")}</p><p>{tr("Bản in 40 × 60 cm đã gồm khung; phí vận chuyển được báo riêng.")}</p><p>{tr("Chuyển quyền tác giả được xác nhận bằng thỏa thuận riêng.")}</p></div></div><div className="shop-container shop-site-stats" aria-label={tr("Thống kê website")}><section className="shop-footer-partner" aria-labelledby="meke-partner-title"><span className="shop-eyebrow" id="meke-partner-title">{tr("Đồng hành phát triển cùng")}</span><a className="shop-partner-logo" href="https://khamphahue.online" target="_blank" rel="noopener noreferrer" aria-label={tr("Khám phá Mệ Kể (mở trong tab mới)")}><img src="/images/partners/me-ke-logo.webp" alt="Mệ Kể" width="60" height="60" loading="lazy" decoding="async" /></a></section>{([["visits","Lượt truy cập"],["sold","Ảnh đã bán"],["contributions","Tác phẩm cộng tác"]] as const).map(([key,label])=><div key={key}><strong>{siteStats[key].toLocaleString(language==='vi'?'vi-VN':language==='fr'?'fr-FR':'en-US')}</strong><span>{tr(label)}</span></div>)}</div><div className="shop-container shop-copyright">© {new Date().getFullYear()}{tr(" NHIẾP ẢNH NGHỆ THUẬT HUẾ ")}<span>{tr('USD kèm giá VND tham khảo · 1 USD = {0}',vnd(paymentSettings.exchangeRate))}</span></div></footer>
-    {selected && <Modal title={tr("Chọn cách mua ảnh")} onClose={() => setSelected(null)} wide>
-      <div className="shop-product"><div className="shop-product-photo"><ProtectedImage src={selected.imageUrl} alt={selected.titles[language]} view="detail" loading="eager" /><p><MapPin size={13} />{selected.locations[language]}</p></div><div className="shop-product-details"><h3>{selected.titles[language]}</h3><p className="shop-story">{selected.stories[language]}</p><p className="shop-artwork-code">{tr("Mã ảnh:")} <span>{artworkCode(selected.id)}</span></p><fieldset className="shop-purchase-options"><legend>{tr("Chọn loại mua")}</legend>{SALE_OPTIONS.map(option => <label key={option.id} className={`shop-radio-card ${optionId === option.id ? 'selected' : ''}`}><input type="radio" name="purchase-option" value={option.id} checked={optionId === option.id} onChange={() => {
+    {selected && !zoomed && <Modal title={tr("Chọn cách mua ảnh")} onClose={() => setSelected(null)} wide>
+      <div className="shop-product"><div className="shop-product-photo"><button type="button" className="shop-open-large-photo" onClick={()=>setZoomed(selected)} aria-label={tr("Xem ảnh lớn: {0}",selected.titles[language])}><ProtectedImage src={selected.imageUrl} alt={selected.titles[language]} view="detail" loading="eager"/><span><ZoomIn size={15}/>{tr("Xem ảnh lớn")}</span></button><p><MapPin size={13} />{selected.locations[language]}</p></div><div className="shop-product-details"><h3>{selected.titles[language]}</h3><p className="shop-story">{selected.stories[language]}</p><p className="shop-artwork-code">{tr("Mã ảnh:")} <span>{artworkCode(selected.id)}</span></p><fieldset className="shop-purchase-options"><legend>{tr("Chọn loại mua")}</legend>{SALE_OPTIONS.map(option => <label key={option.id} className={`shop-radio-card ${optionId === option.id ? 'selected' : ''}`}><input type="radio" name="purchase-option" value={option.id} checked={optionId === option.id} onChange={() => {
                 setOptionId(option.id);
                 setQuantity(1);
               }} /><span><strong>{tr(option.title)}</strong><small>{tr(option.short)}</small></span><b>{<Price cents={priceCents(selected,option.id)}/>}</b></label>)}</fieldset><p className="shop-option-description">{tr(getOption(optionId).description)}</p>
@@ -287,9 +289,10 @@ export default function Shop() {
         <button className="shop-primary shop-full" type="button" onClick={() => void sendOrder()} disabled={submitting || !cart.length || hasUnavailableItem}><ShoppingBag size={17} />{submitting ? tr("Đang gửi đơn…") : tr(paymentMethod==='vietqr'||paymentMethod==='transfer'?'Gửi đơn & xem thanh toán':'Gửi đơn hàng')}</button><p className="shop-fine-print">{tr('Đơn được lưu trước khi hiển thị thanh toán. Website không tự trừ tiền khi bạn gửi đơn.')}</p><button type="button" disabled={submitting} className="shop-text-button" onClick={() => setPanel('cart')}>{tr("Quay lại giỏ hàng")}</button>
       </form>}
     </Modal>}
+    {zoomed&&<Modal title={tr("Xem ảnh lớn")} wide onClose={()=>setZoomed(null)}><div className="shop-large-photo"><ProtectedImage src={zoomed.imageUrl} alt={zoomed.titles[language]} view="zoom" loading="eager"/><p><strong>{zoomed.titles[language]}</strong><span>{artworkCode(zoomed.id)}</span></p><small>{tr("Bản xem trước có watermark. Quyền sử dụng tùy theo lựa chọn mua.")}</small></div></Modal>}
     <Suspense fallback={null}>{curatorOpen && <CuratorModal isOpen onClose={() => setCuratorOpen(false)} onSelectArtwork={openArtwork} />} {submissionOpen && <SubmissionModal onClose={() => setSubmissionOpen(false)} />}</Suspense>
-    <Suspense fallback={null}><MascotGuide open={guideOpen} hidden={Boolean(selected||panel||curatorOpen||submissionOpen)} artworks={artworks} onOpen={()=>setGuideOpen(true)} onClose={()=>setGuideOpen(false)} onAction={guideAction} onSelectArtwork={openArtwork}/></Suspense>
-    <ChatDock hidden={Boolean(selected||panel||curatorOpen||submissionOpen||guideOpen)}/>
+    <Suspense fallback={null}><MascotGuide open={guideOpen} hidden={Boolean(selected||zoomed||panel||curatorOpen||submissionOpen)} artworks={artworks} onOpen={()=>setGuideOpen(true)} onClose={()=>setGuideOpen(false)} onAction={guideAction} onSelectArtwork={openArtwork}/></Suspense>
+    <ChatDock hidden={Boolean(selected||zoomed||panel||curatorOpen||submissionOpen||guideOpen)}/>
     {notice && <div className="shop-toast" role="status">{notice}</div>}
   </div></RateContext.Provider>;
 }

@@ -2811,5 +2811,69 @@
   "Tạm dừng chuyển động mascot": [
     "Pause mascot animation",
     "Mettre l’animation en pause"
+  ],
+  "Xem ảnh lớn: {0}": [
+    "View larger photo: {0}",
+    "Voir la photo en grand : {0}"
+  ],
+  "Xem ảnh lớn": [
+    "View larger photo",
+    "Voir la photo en grand"
+  ],
+  "Bản xem trước có watermark. Quyền sử dụng tùy theo lựa chọn mua.": [
+    "Watermarked preview. Usage rights depend on your purchase option.",
+    "Aperçu avec filigrane. Les droits d’utilisation dépendent de la formule choisie."
+  ],
+  "Chất lượng ảnh xem trước": [
+    "Photo preview quality",
+    "Qualité des aperçus"
+  ],
+  "Ảnh xem trước nét hơn": [
+    "Sharper photo previews",
+    "Des aperçus plus nets"
+  ],
+  "Tạo lại từ ảnh gốc cho các tác phẩm đang bán. Ảnh gốc và giá bán được giữ nguyên. Giữ trang này mở trong khi xử lý.": [
+    "Rebuild previews from the originals for listed artworks. Original files and selling prices stay unchanged. Keep this page open while processing.",
+    "Recréez les aperçus des œuvres en vente depuis les originaux. Les fichiers originaux et les prix restent inchangés. Gardez cette page ouverte pendant le traitement."
+  ],
+  "Tạo lại ảnh xem trước": [
+    "Rebuild photo previews",
+    "Recréer les aperçus"
+  ],
+  "Dừng sau ảnh hiện tại": [
+    "Stop after current photo",
+    "Arrêter après la photo actuelle"
+  ],
+  "Đang xử lý {0}/{1} ảnh…": [
+    "Processing {0}/{1} photos…",
+    "Traitement de {0}/{1} photos…"
+  ],
+  "Đã dừng. Những ảnh đã xử lý được giữ lại.": [
+    "Stopped. Completed previews have been kept.",
+    "Arrêté. Les aperçus terminés sont conservés."
+  ],
+  "Đã xử lý {0}/{1} ảnh · {2} ảnh cần thử lại.": [
+    "Processed {0}/{1} photos · {2} need another attempt.",
+    "{0}/{1} photos traitées · {2} à réessayer."
+  ],
+  "Thư viện quá lớn cho một lượt. Vui lòng liên hệ người quản lý.": [
+    "The library is too large for one batch. Please contact the site manager.",
+    "La bibliothèque est trop grande pour un seul traitement. Contactez le responsable du site."
+  ],
+  "Chưa tạo lại được ảnh xem trước. Vui lòng thử lại.": [
+    "Could not rebuild photo previews. Please try again.",
+    "Impossible de recréer les aperçus. Réessayez."
+  ],
+  "Kho ảnh xem trước chưa sẵn sàng.": [
+    "Photo preview storage is not ready.",
+    "Le stockage des aperçus n’est pas prêt."
+  ],
+  "Chưa đọc được ảnh gốc. Vui lòng thử lại.": [
+    "Could not read the original photo. Please try again.",
+    "Impossible de lire la photo originale. Réessayez."
+  ],
+  "Chưa tạo được ảnh xem trước. Ảnh gốc vẫn được giữ nguyên; vui lòng thử lại.": [
+    "Could not generate the preview. The original photo is unchanged; please try again.",
+    "Impossible de créer l’aperçu. La photo originale reste intacte ; réessayez."
   ]
 }

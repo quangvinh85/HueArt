@@ -1,3 +1,4 @@
+import PhotoPreviewTools from './PhotoPreviewTools';
 import {ARTWORK_COLLECTIONS} from './collections';
 import {lazy,Suspense,useCallback,useEffect,useRef,useState} from 'react';
 import {Eye,EyeOff,ImageIcon,ImagePlus,RefreshCw,Search,Trash2,Undo2} from 'lucide-react';
@@ -43,6 +44,7 @@ export default function CatalogueAdmin(){
  return <section>
   <div className="admin-heading"><div><h1>{tr('Thư viện ảnh')}</h1><p>{tr('Quản lý ảnh có sẵn và tác phẩm đã duyệt đang bán trên cửa hàng.')}</p></div><div className="admin-heading-actions"><button type="button" className="shop-primary" disabled={saving} onClick={()=>setUploadOpen(true)}><ImagePlus size={17}/>{tr('Thêm ảnh')}</button><button className="shop-secondary" disabled={loading||saving} onClick={()=>void load()}><RefreshCw size={15}/>{tr('Làm mới')}</button></div></div>
   <div className="admin-stats"><article><span>{tr('Tổng số ảnh')}</span><strong>{result?.stats.total??'—'}</strong><ImageIcon size={22}/></article><article><span>{tr('Đang hiển thị')}</span><strong>{result?.stats.visible??'—'}</strong><Eye size={22}/></article><article><span>{tr('Đã ẩn')}</span><strong>{result?.stats.hidden??'—'}</strong><EyeOff size={22}/></article><article><span>{tr('Thùng rác')}</span><strong>{result?.stats.trash??'—'}</strong><Trash2 size={22}/></article></div>
+  <PhotoPreviewTools onDone={()=>void load()}/>
   <div className="admin-toolbar"><form onSubmit={e=>{e.preventDefault();setSearch(query.trim());setPage(1);}}><label className="shop-search"><Search size={17}/><input aria-label={tr('Tìm ảnh')} placeholder={tr('Tên ảnh, mã ảnh hoặc tác giả…')} value={query} onChange={e=>setQuery(e.target.value)}/></label><button type="submit" className="shop-secondary">{tr('Tìm')}</button></form><label>{tr('Trạng thái')}<select aria-label={tr('Trạng thái')} value={state} disabled={saving} onChange={e=>{setState(e.target.value);setPage(1);}}>{[['all','Tất cả ảnh'],['visible','Đang hiển thị'],['hidden','Đã ẩn'],['trash','Thùng rác']].map(([value,label])=><option key={value} value={value}>{tr(label)}</option>)}</select></label></div>
   {notice&&<p className="admin-success" role="status">{notice}</p>}{error&&!selected&&<p className="shop-order-error" role="alert">{tr(error)}</p>}
   <div className="admin-photo-grid" aria-busy={loading}>{result?.items.map(item=><article className="admin-photo-card" key={item.artwork.id}>
