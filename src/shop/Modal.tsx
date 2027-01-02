@@ -6,12 +6,14 @@ export default function Modal({
   onClose,
   children,
   wide = false,
+  fullscreen = false,
   closeOnBackdrop = false
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   wide?: boolean;
+  fullscreen?: boolean;
   closeOnBackdrop?: boolean;
 }) {
   const {
@@ -45,8 +47,8 @@ export default function Modal({
       previousFocus?.focus();
     };
   }, []);
-  return <div className="shop-overlay" onPointerDown={event=>{pointerStartedOnBackdrop.current=event.target===event.currentTarget;}} onClick={event=>{if(closeOnBackdrop&&pointerStartedOnBackdrop.current&&event.target===event.currentTarget)onClose();pointerStartedOnBackdrop.current=false;}}>
-    <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="shop-dialog-title" className={`shop-dialog ${wide ? 'shop-dialog-wide' : ''}`}>
+  return <div className={`shop-overlay ${fullscreen ? 'shop-overlay-fullscreen' : ''}`} onPointerDown={event=>{pointerStartedOnBackdrop.current=event.target===event.currentTarget;}} onClick={event=>{if(closeOnBackdrop&&pointerStartedOnBackdrop.current&&event.target===event.currentTarget)onClose();pointerStartedOnBackdrop.current=false;}}>
+    <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="shop-dialog-title" className={`shop-dialog ${wide ? 'shop-dialog-wide' : ''} ${fullscreen ? 'shop-dialog-fullscreen' : ''}`}>
       <div className="shop-dialog-header"><h2 id="shop-dialog-title">{title}</h2><button type="button" className="shop-modal-close" onClick={onClose} aria-label={tr("Đóng")}><span>{tr("Đóng")}</span><X size={22} strokeWidth={2.5} aria-hidden="true"/></button></div>
       {children}
     </div>

@@ -13,7 +13,7 @@
     "build:hosted": "node scripts/build-hosted.mjs",
     "build:vercel": "node scripts/build-vercel.mjs",
     "check": "tsc --noEmit",
-    "test": "npm run build:hosted && node tests/orders-server.test.mjs && node tests/shop.test.mjs && node scripts/test-mascot.mjs && node tests/order-actions.test.mjs && node scripts/test-language.mjs && node scripts/test-vercel.mjs",
+    "test": "npm run build:hosted && node tests/orders-server.test.mjs && node tests/shop.test.mjs && node scripts/test-mascot.mjs && node scripts/test-admin-upload.mjs && node tests/order-actions.test.mjs && node scripts/test-language.mjs && node scripts/test-vercel.mjs",
     "predev": "node scripts/optimize-images.mjs"
   },
   "dependencies": {
