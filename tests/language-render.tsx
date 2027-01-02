@@ -44,5 +44,5 @@ assert.doesNotMatch(render(null).match(/<section class="shop-hero">.*?<\/section
 for(const component of [<SubmissionModal onClose={()=>{}}/>,<AdminUploadModal onClose={()=>{}} onUploaded={()=>{}}/>]){
  const html=renderToStaticMarkup(<LanguageProvider>{component}</LanguageProvider>);
  const defaults=[...html.matchAll(/<input[^>]*type="number"[^>]*value="([^"]*)"/g)].map(match=>match[1]);
- assert.deepEqual(defaults,['100','50','30'],'public and admin uploads start with the requested USD defaults');
+ assert.deepEqual(defaults,['40','30','20'],'public and admin uploads start with the requested USD defaults');
 }
